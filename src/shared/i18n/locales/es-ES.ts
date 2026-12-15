@@ -65,7 +65,7 @@ const esES: LocalePack = {
 
     editor: {
       header:
-        'Editor de texto (use [A][B][C][D] para cambiar de voz, [número] para pausas, [R] para un pitido)',
+        'Editor de texto (use [A]...[O] para cambiar de voz - de forma predeterminada A-D, añada más hasta 15 a la derecha; [número] para pausas, [R] para un pitido)',
       open: '📂 Abrir',
       findPlaceholder: 'Buscar',
       matchCase: 'Distinguir mayúsculas y minúsculas',
@@ -77,11 +77,11 @@ const esES: LocalePack = {
       closeFind: 'Cerrar (Esc)',
       placeholder:
         'Introduzca el texto que desea convertir en voz..\n\nMarcadores:\n' +
-        '[A] [B] [C] [D] - cambiar la voz del locutor\n' +
+        '[A]...[O] - cambiar la voz del locutor (de forma predeterminada A-D; añada más roles a la derecha, hasta 15)\n' +
         '[número] - pausa en milisegundos (p. ej. [1000] = 1 segundo)\n' +
         '[R] - insertar un pitido\n\n' +
         'Ejemplo:\n' +
-        '[A]Hola, soy la voz A. [B]Y yo la voz B. [1000][C]Tras una pausa de 1 segundo, la voz C. [R]',
+        '[A]Hola, soy la voz A. [B]Y yo la voz B. [1000][C]Tras una pausa de 1 segundo, la voz C. [E]Yo soy la voz E. [R]',
       insertRole: '👤 Insertar {tag}',
       insertPause: '⏱️ Insertar pausa',
       pauseMs: 'Tiempo (ms):',
@@ -107,6 +107,11 @@ const esES: LocalePack = {
         'Guardar la voz / velocidad / volumen / tono actuales en un archivo de configuración',
       loadConfigTip: 'Cargar voz / velocidad / volumen / tono desde un archivo de configuración',
       roleLabel: 'Rol {id}',
+      addRole: 'Añadir rol',
+      removeRole: 'Quitar rol',
+      roleCount: 'Roles {n}/{max}',
+      maxReachedTip: 'Se alcanzó el número máximo de roles (15)',
+      moreRoles: 'Más roles',
       voice: 'Voz',
       unselected: '(ninguna seleccionada)',
       noOfflineModels: 'No hay modelos sin conexión: vaya a Configuración → Motor sin conexión...',
@@ -320,19 +325,19 @@ const esES: LocalePack = {
       message: 'Generador de audio multi-voz Edge-TTS — Ayuda',
       body:
         '1. Marcadores\n' +
-        '[A] [B] [C] [D]  cambiar de locutor (asigne primero una voz a cada rol a la derecha)\n' +
+        '[A]...[O]  cambiar de locutor (de forma predeterminada A-D; haga clic en «Añadir rol» a la derecha para ampliar hasta 15; asigne primero una voz a cada rol)\n' +
         '[número]  insertar una pausa en milisegundos, p. ej. [1000] = 1 segundo\n' +
         '[R]  insertar un pitido\n' +
-        'Ejemplo: [A]Hola. [B]¡Hola! [1000][A]Continúa tras un segundo. [R]\n\n' +
+        'Ejemplo: [A]Hola. [B]¡Hola! [1000][A]Continúa tras un segundo. [E]Yo soy la voz E. [R]\n\n' +
         '2. Pasos\n' +
-        '1. Elija una voz para cada rol a la derecha y ajuste velocidad, volumen y tono.\n' +
+        '1. Elija una voz para cada rol a la derecha y ajuste velocidad, volumen y tono; si necesita más de 4, haga clic en «Añadir rol».\n' +
         '2. Introduzca el texto con marcadores en el editor.\n' +
         '3. Use «Escuchar selección / Escuchar todo el texto» para comprobar primero el resultado.\n' +
         '4. Elija abajo un formato de salida (WAV / MP3 / OGG / FLAC) y una ruta de guardado, ' +
         'y haga clic en «Generar audio».\n\n' +
         '3. Reutilización de configuraciones\n' +
-        '«Archivo → Guardar config.» guarda las cuatro voces con velocidad/volumen/tono como JSON; ' +
-        'use «Archivo → Abrir configuración» para cargarlas en otros guiones.\n\n' +
+        '«Archivo → Guardar config.» guarda las voces de los roles actuales con velocidad/volumen/tono como JSON; ' +
+        'use «Archivo → Abrir configuración» para cargarlas en otros guiones. Una config. con roles adicionales (E-O) amplía automáticamente la lista de roles al cargarla.\n\n' +
         'Atajos: Ctrl+O Abrir texto, Ctrl+S Guardar texto, Ctrl+F Buscar, Ctrl+H Reemplazar, F1 Ayuda.'
     },
 

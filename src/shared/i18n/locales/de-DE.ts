@@ -65,7 +65,7 @@ const deDE: LocalePack = {
 
     editor: {
       header:
-        'Text-Editor (mit [A][B][C][D] Stimmen wechseln, [Zahl] für Pausen, [R] für einen Signalton)',
+        'Text-Editor (mit [A]...[O] Stimmen wechseln - standardmäßig A-D, bis zu 15 auf der rechten Seite hinzufügbar; [Zahl] für Pausen, [R] für einen Signalton)',
       open: '📂 Öffnen',
       findPlaceholder: 'Suchen',
       matchCase: 'Groß-/Kleinschreibung beachten',
@@ -77,11 +77,11 @@ const deDE: LocalePack = {
       closeFind: 'Schließen (Esc)',
       placeholder:
         'Text eingeben, der in Sprache umgewandelt werden soll..\n\nMarkierungen:\n' +
-        '[A] [B] [C] [D] - Sprecherstimme wechseln\n' +
+        '[A]...[O] - Sprecherstimme wechseln (standardmäßig A-D; über „Rolle hinzufügen“ rechts bis zu 15 erweiterbar)\n' +
         '[Zahl] - Pause in Millisekunden (z. B. [1000] = 1 Sekunde)\n' +
         '[R] - Signalton einfügen\n\n' +
         'Beispiel:\n' +
-        '[A]Hallo, ich bin Stimme A. [B]Und ich Stimme B. [1000][C]Nach 1 Sekunde Pause, Stimme C. [R]',
+        '[A]Hallo, ich bin Stimme A. [B]Und ich Stimme B. [1000][C]Nach 1 Sekunde Pause, Stimme C. [E]Ich bin Stimme E. [R]',
       insertRole: '👤 {tag} einfügen',
       insertPause: '⏱️ Pause einfügen',
       pauseMs: 'Zeit (ms):',
@@ -107,6 +107,11 @@ const deDE: LocalePack = {
         'Aktuelle Stimme / Tempo / Lautstärke / Tonhöhe als Konfigurationsdatei speichern',
       loadConfigTip: 'Stimme / Tempo / Lautstärke / Tonhöhe aus einer Konfigurationsdatei laden',
       roleLabel: 'Rolle {id}',
+      addRole: 'Rolle hinzufügen',
+      removeRole: 'Rolle entfernen',
+      roleCount: 'Rollen {n}/{max}',
+      maxReachedTip: 'Maximale Anzahl an Rollen erreicht (15)',
+      moreRoles: 'Weitere Rollen',
       voice: 'Stimme',
       unselected: '(nicht ausgewählt)',
       noOfflineModels: 'Keine Offline-Modelle geladen – siehe Einstellungen → Offline-Engine...',
@@ -321,19 +326,19 @@ const deDE: LocalePack = {
       message: 'Edge-TTS Audio-Generator mit mehreren Stimmen — Hilfe',
       body:
         '1. Markierungen\n' +
-        '[A] [B] [C] [D]  Sprecher wechseln (rechts zuerst jeder Rolle eine Stimme zuordnen)\n' +
+        '[A]...[O]  Sprecher wechseln (standardmäßig A-D; über „Rolle hinzufügen“ rechts bis zu 15 erweiterbar; jeder Rolle zuerst eine Stimme zuordnen)\n' +
         '[Zahl]  Pause in Millisekunden einfügen, z. B. [1000] = 1 Sekunde\n' +
         '[R]  Signalton einfügen\n' +
-        'Beispiel: [A]Hallo. [B]Hi! [1000][A]Nach einer Sekunde weiter. [R]\n\n' +
+        'Beispiel: [A]Hallo. [B]Hi! [1000][A]Nach einer Sekunde weiter. [E]Ich bin Stimme E. [R]\n\n' +
         '2. Schritte\n' +
-        '1. Rechts für jede Rolle eine Stimme wählen und Tempo, Lautstärke und Tonhöhe anpassen.\n' +
+        '1. Rechts für jede Rolle eine Stimme wählen und Tempo, Lautstärke und Tonhöhe anpassen; bei mehr als 4 Rollen auf „Rolle hinzufügen“ klicken.\n' +
         '2. Text mit Markierungen in den Editor eingeben.\n' +
         '3. Mit „Auswahl vorhören / Gesamten Text vorhören“ zuerst das Ergebnis prüfen.\n' +
         '4. Unten ein Ausgabeformat (WAV / MP3 / OGG / FLAC) und einen Speicherpfad wählen, ' +
         'dann auf „Audio erzeugen“ klicken.\n\n' +
         '3. Konfigurationen wiederverwenden\n' +
-        '„Datei → Konfig. speichern“ speichert die vier Stimmen mit Tempo/Lautstärke/Tonhöhe als JSON; ' +
-        '„Datei → Konfiguration öffnen“ lädt sie für andere Skripte.\n\n' +
+        '„Datei → Konfig. speichern“ speichert die Stimmen der aktuellen Rollen mit Tempo/Lautstärke/Tonhöhe als JSON; ' +
+        '„Datei → Konfiguration öffnen“ lädt sie für andere Skripte. Eine Konfiguration mit zusätzlichen Rollen (E-O) erweitert die Rollenliste beim Laden automatisch.\n\n' +
         'Tastenkürzel: Strg+O Text öffnen, Strg+S Text speichern, Strg+F Suchen, Strg+H Ersetzen, F1 Hilfe.'
     },
 

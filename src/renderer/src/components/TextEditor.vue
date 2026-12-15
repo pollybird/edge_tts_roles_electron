@@ -1,7 +1,7 @@
 <script setup lang="ts">
 import { computed, nextTick, ref, watch } from 'vue'
-import type { ToneId } from '../../../shared/types'
-import { TONE_IDS } from '../../../shared/types'
+import type { RoleId, ToneId } from '../../../shared/types'
+import { DEFAULT_ROLE_IDS, TONE_IDS, isRoleId } from '../../../shared/types'
 import { useI18n } from '../composables/useI18n'
 
 const { t } = useI18n()
@@ -9,6 +9,8 @@ const { t } = useI18n()
 const props = defineProps<{
   text: string
   running: boolean
+  /** 当前激活的角色列表（A–D 快捷按钮常驻；E–O 收入「更多角色」下拉） */
+  activeRoleIds: RoleId[]
 }>()
 
 const emit = defineEmits<{
@@ -26,8 +28,14 @@ const saveHint = ref('')
 
 /** 快速停顿档位（毫秒），显示文案走 i18n（editor.secondsShort） */
 const quickPauses = [500, 1000, 2000, 3000, 5000]
-/** 角色标记（与 shared/types 的 ROLE_IDS 对应，模板 v-for 用） */
-const ROLE_TAGS = ['A', 'B', 'C', 'D'] as const
+/** 常驻快捷角色按钮（A–D，始终可点） */
+const QUICK_ROLE_TAGS = DEFAULT_ROLE_IDS
+/** 用户添加的额外角色（E–O）：收入「更多角色」下拉，选中即插入对应标记 */
+const extraRoleIds = computed<RoleId[]>(() =>
+  props.activeRoleIds.filter((id) => !DEFAULT_ROLE_IDS.includes(id))
+)
+/** 「更多角色」下拉当前选中项；选中后插入并复位为空 */
+const selectedMoreRole = ref<RoleId | ''>('')
 
 /* ---------------- 标记高亮 ---------------- */
 
@@ -38,10 +46,10 @@ const highlightedHtml = computed(() => {
   const toneSource = TONE_IDS.join('|')
   return (
     escaped.replace(
-      new RegExp(`\\[(/?(?:[ABCD]|\\d+|R|${toneSource}))\\]`, 'g'),
+      new RegExp(`\\[(/?(?:[A-O]|\\d+|R|${toneSource}))\\]`, 'g'),
       (m, inner: string) => {
         let cls = 'hl-pause'
-        if ('ABCD'.includes(inner)) cls = 'hl-role'
+        if (isRoleId(inner)) cls = 'hl-role'
         else if (inner === 'R') cls = 'hl-beep'
         else if (inner.startsWith('/') || TONE_IDS.includes(inner as ToneId)) cls = 'hl-tone'
         return `<mark class="${cls}">${m}</mark>`
@@ -49,6 +57,13 @@ const highlightedHtml = computed(() => {
     ) + '\n'
   )
 })
+
+/** 「更多角色」下拉变化：插入选中角色标记并复位 */
+function onMoreRoleChange(e: Event): void {
+  const val = (e.target as HTMLSelectElement).value
+  if (val) void insertTag(`[${val}]`)
+  selectedMoreRole.value = ''
+}
 
 function onInput(e: Event): void {
   emit('update:text', (e.target as HTMLTextAreaElement).value)
@@ -338,7 +353,7 @@ defineExpose({ openFindBar })
       <!-- 角色标记 + 停顿 + 蜂鸣 -->
       <div class="tool-row">
         <button
-          v-for="role in ROLE_TAGS"
+          v-for="role in QUICK_ROLE_TAGS"
           :key="role"
           class="btn small"
           :data-testid="`insert-role-${role}`"
@@ -346,6 +361,17 @@ defineExpose({ openFindBar })
         >
           {{ t('editor.insertRole', { tag: `[${role}]` }) }}
         </button>
+        <select
+          v-if="extraRoleIds.length"
+          v-model="selectedMoreRole"
+          class="more-roles-select"
+          data-testid="more-roles"
+          :title="t('roles.moreRoles')"
+          @change="onMoreRoleChange"
+        >
+          <option value="" disabled>{{ t('roles.moreRoles') }}</option>
+          <option v-for="id in extraRoleIds" :key="id" :value="id">{{ `[${id}]` }}</option>
+        </select>
         <button class="btn small" data-testid="insert-pause" @click="insertPause">
           {{ t('editor.insertPause') }}
         </button>

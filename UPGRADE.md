@@ -1,5 +1,19 @@
 # Upgrade Log
 
+## v2.0.10
+
+### New Features
+
+- **Role cap raised to 15 (A–O)** — speaking roles expanded from a fixed 4 (A–D) up to 15 (A–O), with A–D still enabled by default. The `RoleId` type and role constants now cover A–O; `textParser` parses A–O role markers and the editor highlight regex covers A–O too.
+- **Add / remove roles dynamically** — the right-side Voice Settings panel switches to a grid layout with Add Role / Remove Role buttons; adding is disabled with a hint once the cap of 15 is reached. The editor toolbar gains a More Roles dropdown for quickly inserting E–O markers.
+- **Role config persisted across restarts** — the enabled role set (`activeRoleIds`) and each role's voice / rate / volume / pitch (`roleSettings`) are saved to the config file and restored automatically on restart.
+- **Configs auto-expand on load** — loading a config file that contains extra roles (E–O) makes `normalizeRoleSettings` return their `activeIds`, so the role list expands to them automatically instead of requiring manual adds.
+
+### Engineering
+
+- **i18n** — all 9 language packs (en-US / zh-CN / zh-TW / ja-JP / fr-FR / de-DE / es-ES / ru-RU / ar-SA) gain the new `roles.*` keys, and the Help dialog body plus the editor `header` / `placeholder` prompts are updated to describe the 15-role capability.
+- **Testing** — new `tests/roleIds.test.ts`; `tests/textParser.test.ts` gains A–O marker parsing cases. Full suite: 214 cases passing, with no new `typecheck` or `lint` errors.
+
 ## v2.0.9
 
 ### Security

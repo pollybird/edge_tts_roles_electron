@@ -62,7 +62,7 @@ const enUS: LocalePack = {
 
     editor: {
       header:
-        'Text editor (use [A][B][C][D] to switch voices, [number] for pauses, [R] for a beep)',
+        'Text editor (use [A]...[O] to switch voices - default A-D, add more roles on the right, up to 15; [number] for pauses, [R] for a beep)',
       open: '📂 Open',
       findPlaceholder: 'Find',
       matchCase: 'Match case',
@@ -74,11 +74,11 @@ const enUS: LocalePack = {
       closeFind: 'Close (Esc)',
       placeholder:
         'Enter the text to convert to speech..\n\nMarkers:\n' +
-        '[A] [B] [C] [D] - switch speaker voice\n' +
+        '[A]...[O] - switch speaker voice (default A-D; add more roles on the right, up to 15)\n' +
         '[number] - pause in milliseconds (e.g. [1000] = 1 second)\n' +
         '[R] - insert a beep\n\n' +
         'Example:\n' +
-        '[A]Hello, I am voice A. [B]And I am voice B. [1000][C]After a 1-second pause, voice C. [R]',
+        '[A]Hello, I am voice A. [B]And I am voice B. [1000][C]After a 1-second pause, voice C. [E]I am voice E. [R]',
       insertRole: '👤 Insert {tag}',
       insertPause: '⏱️ Insert Pause',
       pauseMs: 'Time (ms):',
@@ -103,6 +103,11 @@ const enUS: LocalePack = {
       saveConfigTip: 'Save current voice / rate / volume / pitch to a config file',
       loadConfigTip: 'Load voice / rate / volume / pitch from a config file',
       roleLabel: 'Role {id}',
+      addRole: 'Add Role',
+      removeRole: 'Remove Role',
+      roleCount: 'Roles {n}/{max}',
+      maxReachedTip: 'Maximum number of roles reached (15)',
+      moreRoles: 'More Roles',
       voice: 'Voice',
       unselected: '(none selected)',
       noOfflineModels: 'No offline models downloaded — go to Settings → Offline Engine...',
@@ -314,19 +319,19 @@ const enUS: LocalePack = {
       message: 'Edge-TTS Multi-Voice Audio Generator — Help',
       body:
         '1. Markers\n' +
-        '[A] [B] [C] [D]  switch speaker (assign a voice to each role on the right first)\n' +
+        '[A]...[O]  switch speaker (default A-D; click "+ Add Role" on the right to extend up to 15; assign a voice to each role first)\n' +
         '[number]  insert a pause in milliseconds, e.g. [1000] = 1 second\n' +
         '[R]  insert a beep\n' +
-        'Example: [A]Hello. [B]Hi! [1000][A]Continuing after one second. [R]\n\n' +
+        'Example: [A]Hello. [B]Hi! [1000][A]Continuing after one second. [E]I am voice E. [R]\n\n' +
         '2. Steps\n' +
-        '1. Choose a voice for each role on the right and adjust rate, volume and pitch.\n' +
+        '1. Choose a voice for each role on the right and adjust rate, volume and pitch; click "+ Add Role" if you need more than 4.\n' +
         '2. Enter text with markers in the editor.\n' +
         '3. Use "Preview Selection / Preview All Text" to check the result first.\n' +
         '4. Choose an output format (WAV / MP3 / OGG / FLAC) and a save path at the bottom, ' +
         'then click "Generate Audio".\n\n' +
         '3. Reusing configs\n' +
-        '"File → Save Config" stores the four voices with rate/volume/pitch as JSON; ' +
-        'use "File → Open Config" to load them for other scripts.\n\n' +
+        '"File → Save Config" stores the current roles’ voices with rate/volume/pitch as JSON; ' +
+        'use "File → Open Config" to load them for other scripts. A config with extra roles (E-O) auto-expands the role list when loaded.\n\n' +
         'Shortcuts: Ctrl+O Open Text, Ctrl+S Save Text, Ctrl+F Find, Ctrl+H Replace, F1 Help.'
     },
 

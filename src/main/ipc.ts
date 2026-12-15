@@ -4,13 +4,14 @@ import { readFile, writeFile } from 'fs/promises'
 import { extname, join } from 'path'
 import { IpcChannels } from '../shared/ipc'
 import { createT } from '../shared/i18n'
-import { ROLE_IDS } from '../shared/types'
+import { ALL_ROLE_IDS } from '../shared/types'
 import type {
   AudioFormat,
   CloudProviderId,
   CloudTestResult,
   CloudVoicesPayload,
   GenerateRequest,
+  LoadedRoleSettings,
   PiperDownloadProgress,
   PiperListPayload,
   PreviewRequest,
@@ -254,9 +255,11 @@ export function registerIpcHandlers(getWindow: () => BrowserWindow | null): void
 /**
  * 校验并规范化角色语音配置。
  * 兼容两种文件形态：包装版 { roleSettings: {...} } 与裸 RoleVoiceSettings。
- * 缺失角色补默认值，数值字段取整并夹取到 -100~100，voice 强制为字符串。
+ * 返回全量 15 键 settings（缺失角色补默认值），以及 activeIds（文件中实际出现的合法角色，
+ * 按 A→O 排序）——渲染层据此决定界面展开到多少个角色卡片。
+ * 至少有一个角色选择了发音人才视为有效配置。
  */
-function normalizeRoleSettings(input: unknown): RoleVoiceSettings {
+function normalizeRoleSettings(input: unknown): LoadedRoleSettings {
   const source = (input ?? {}) as Record<string, unknown>
   const rawSettings =
     typeof source['roleSettings'] === 'object' && source['roleSettings'] !== null
@@ -268,10 +271,13 @@ function normalizeRoleSettings(input: unknown): RoleVoiceSettings {
     return Math.max(-100, Math.min(100, n))
   }
 
-  const result = {} as RoleVoiceSettings
-  for (const id of ROLE_IDS) {
+  // 文件中实际出现的合法角色（去重、A→O 排序）
+  const presentIds: RoleId[] = ALL_ROLE_IDS.filter((id) => id in rawSettings)
+
+  const settings = {} as RoleVoiceSettings
+  for (const id of ALL_ROLE_IDS) {
     const entry = (rawSettings[id] ?? {}) as Record<string, unknown>
-    result[id as RoleId] = {
+    settings[id] = {
       voice: typeof entry.voice === 'string' ? entry.voice : '',
       rate: clamp(entry.rate),
       volume: clamp(entry.volume),
@@ -279,8 +285,8 @@ function normalizeRoleSettings(input: unknown): RoleVoiceSettings {
     }
   }
 
-  // 至少有一个角色选择了发音人才视为有效配置
-  const anyVoice = ROLE_IDS.some((id) => result[id].voice !== '')
+  const anyVoice = presentIds.some((id) => settings[id].voice !== '')
   if (!anyVoice) throw new Error(createT()('dialog.noVoiceInConfig'))
-  return result
+
+  return { settings, activeIds: presentIds }
 }

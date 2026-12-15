@@ -65,7 +65,7 @@ const frFR: LocalePack = {
 
     editor: {
       header:
-        'Éditeur de texte (utilisez [A][B][C][D] pour changer de voix, [nombre] pour une pause, [R] pour un bip)',
+        'Éditeur de texte (utilisez [A]...[O] pour changer de voix - par défaut A-D, ajoutez-en jusqu’à 15 à droite ; [nombre] pour une pause, [R] pour un bip)',
       open: '📂 Ouvrir',
       findPlaceholder: 'Rechercher',
       matchCase: 'Respecter la casse',
@@ -77,11 +77,11 @@ const frFR: LocalePack = {
       closeFind: 'Fermer (Échap)',
       placeholder:
         'Saisissez le texte à convertir en parole..\n\nMarqueurs :\n' +
-        '[A] [B] [C] [D] - changer de voix\n' +
+        '[A]...[O] - changer de voix (par défaut A-D ; ajoutez des rôles à droite, jusqu’à 15)\n' +
         '[nombre] - pause en millisecondes (ex. [1000] = 1 seconde)\n' +
         '[R] - insérer un bip\n\n' +
         'Exemple :\n' +
-        '[A]Bonjour, je suis la voix A. [B]Et moi la voix B. [1000][C]Après une pause de 1 seconde, la voix C. [R]',
+        '[A]Bonjour, je suis la voix A. [B]Et moi la voix B. [1000][C]Après une pause de 1 seconde, la voix C. [E]Je suis la voix E. [R]',
       insertRole: '👤 Insérer {tag}',
       insertPause: '⏱️ Insérer une pause',
       pauseMs: 'Durée (ms) :',
@@ -108,6 +108,11 @@ const frFR: LocalePack = {
       loadConfigTip:
         'Charger la voix / le débit / le volume / la hauteur depuis un fichier de configuration',
       roleLabel: 'Rôle {id}',
+      addRole: 'Ajouter un rôle',
+      removeRole: 'Supprimer le rôle',
+      roleCount: 'Rôles {n}/{max}',
+      maxReachedTip: 'Nombre maximum de rôles atteint (15)',
+      moreRoles: 'Plus de rôles',
       voice: 'Voix',
       unselected: '(aucune sélection)',
       noOfflineModels:
@@ -323,19 +328,19 @@ const frFR: LocalePack = {
       message: 'Générateur audio multi-voix Edge-TTS — Aide',
       body:
         '1. Marqueurs\n' +
-        '[A] [B] [C] [D]  changer d’interlocuteur (affectez d’abord une voix à chaque rôle à droite)\n' +
+        '[A]...[O]  changer d’interlocuteur (par défaut A-D ; cliquez sur « Ajouter un rôle » à droite pour aller jusqu’à 15 ; affectez d’abord une voix à chaque rôle)\n' +
         '[nombre]  insérer une pause en millisecondes, ex. [1000] = 1 seconde\n' +
         '[R]  insérer un bip\n' +
-        'Exemple : [A]Bonjour. [B]Salut ! [1000][A]Reprise après une seconde. [R]\n\n' +
+        'Exemple : [A]Bonjour. [B]Salut ! [1000][A]Reprise après une seconde. [E]Je suis la voix E. [R]\n\n' +
         '2. Étapes\n' +
-        '1. Choisissez une voix pour chaque rôle à droite et réglez le débit, le volume et la hauteur.\n' +
+        '1. Choisissez une voix pour chaque rôle à droite et réglez le débit, le volume et la hauteur ; cliquez sur « Ajouter un rôle » si vous en avez besoin de plus de 4.\n' +
         '2. Saisissez le texte avec les marqueurs dans l’éditeur.\n' +
         '3. Utilisez « Aperçu de la sélection / Aperçu de tout le texte » pour vérifier d’abord le résultat.\n' +
         '4. Choisissez un format de sortie (WAV / MP3 / OGG / FLAC) et un chemin d’enregistrement en bas, ' +
         'puis cliquez sur « Générer l’audio ».\n\n' +
         '3. Réutilisation des configurations\n' +
-        '« Fichier → Enregistrer la config » enregistre les quatre voix avec débit/volume/hauteur en JSON ; ' +
-        'utilisez « Fichier → Ouvrir une configuration » pour les charger pour d’autres scripts.\n\n' +
+        '« Fichier → Enregistrer la config » enregistre les voix des rôles actuels avec débit/volume/hauteur en JSON ; ' +
+        'utilisez « Fichier → Ouvrir une configuration » pour les charger pour d’autres scripts. Une config contenant des rôles supplémentaires (E-O) développe automatiquement la liste des rôles au chargement.\n\n' +
         'Raccourcis : Ctrl+O Ouvrir le texte, Ctrl+S Enregistrer le texte, Ctrl+F Rechercher, Ctrl+H Remplacer, F1 Aide.'
     },
 

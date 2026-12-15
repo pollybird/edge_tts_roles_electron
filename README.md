@@ -11,7 +11,7 @@ English | [简体中文](./README_CN.md)
 
 > If you find this project useful, please ⭐ **Star it on GitHub** — your support keeps the project alive.
 
-You write a plain-text script with lightweight markers (`[A]`, `[B]`, `[1000]`, `[R]`), assign a different neural voice to each of the four roles, and the app synthesizes every segment, stitches it together with pauses and beeps, optionally mixes in intro / outro / background music, and exports a WAV / MP3 / OGG / FLAC file — optionally together with sample-aligned LRC / SRT subtitles.
+You write a plain-text script with lightweight markers (`[A]`, `[B]`, `[1000]`, `[R]`), assign a different neural voice to each role (A–O, up to 15), and the app synthesizes every segment, stitches it together with pauses and beeps, optionally mixes in intro / outro / background music, and exports a WAV / MP3 / OGG / FLAC file — optionally together with sample-aligned LRC / SRT subtitles.
 
 > Speech synthesis defaults to Microsoft Edge's online speech service; an optional offline engine (Piper) and three bring-your-own-credentials cloud providers (Google Cloud Text-to-Speech, iFlytek, Volcengine) are available under **Settings**.
 
@@ -21,7 +21,8 @@ You write a plain-text script with lightweight markers (`[A]`, `[B]`, `[1000]`, 
 
 ## Features
 
-- **Four switchable speaker roles (A–D)** — each role has its own neural voice plus independent rate, volume and pitch settings.
+- **Up to 15 switchable speaker roles (A–O)** — each role has its own neural voice plus independent rate, volume and pitch settings; A–D are enabled by default.
+- **Role expansion (v2.0.10)** — add roles beyond A–D up to a cap of 15 (A–O) with **Add Role / Remove Role** buttons; the enabled role set and each role's voice / rate / volume / pitch persist across restarts, and loading a config that references extra roles (E–O) auto-expands the role list. The editor toolbar exposes a **More Roles** dropdown to insert E–O markers.
 - **Marker-based script format** — switch speakers, insert precise millisecond pauses and beeps without leaving the text.
 - **Full Edge TTS voice catalog** — voices are fetched from the service, grouped by language, and shown with localized display names.
 - **Reliable long-form generation** — every segment is retried automatically on network interruption (up to 15 attempts) with an idle-connection watchdog and adaptive backoff; completed segments are cached on disk, so re-running a failed job resumes from the breakpoint. A triple integrity check (stream finalization signal, server-declared end vs. actual duration, and word-boundary text tail-aligned with the source text) guarantees truncated segments from early server finalization never reach the cache.
@@ -32,7 +33,7 @@ You write a plain-text script with lightweight markers (`[A]`, `[B]`, `[1000]`, 
 - **Audio extras (v2.0.0)** — attach local audio files as **intro**, **outro** and **background music**, each with an independent 0–100 % volume control. Background music automatically loops for the duration of the narration.
 - **Instant preview** — preview the whole text or just the selection in a built-in player (extras included), before exporting.
 - **Four output formats** — WAV (32-bit float), MP3 (44.1 kHz, default), OGG Vorbis and FLAC, all processed through a bundled ffmpeg binary (no system ffmpeg required).
-- **Voice config import/export** — save the four roles' voice / rate / volume / pitch to a JSON file and reuse it across scripts.
+- **Voice config import/export** — save the enabled roles' voice / rate / volume / pitch to a JSON file and reuse it across scripts; a config referencing extra roles (E–O) expands the role list on load.
 - **Editor conveniences** — find & replace, one-click marker insertion, quick-pause buttons, live character count, open/save text files.
 - **9 built-in languages** — English, Simplified Chinese, Traditional Chinese, French, German, Spanish, Russian, Japanese and Arabic (with RTL layout); the UI follows the system language automatically.
 - The main window opens maximized by default.
@@ -41,7 +42,7 @@ You write a plain-text script with lightweight markers (`[A]`, `[B]`, `[1000]`, 
 
 | Marker                  | Meaning                                                   |
 | ----------------------- | --------------------------------------------------------- |
-| `[A]` `[B]` `[C]` `[D]` | Switch to role A / B / C / D from this point on           |
+| `[A]` … `[O]`            | Switch to role A–O from this point on (default A–D; add more in Voice Settings) |
 | `[1000]`                | Insert a pause of `1000` milliseconds (any integer works) |
 | `[R]`                   | Insert a 500 ms / 1000 Hz beep                            |
 | `[happy]` … `[/happy]`  | Tone tag — shift rate / volume / pitch of the enclosed text; six tones: `happy`, `sad`, `angry`, `gentle`, `excited`, `calm` |
@@ -49,13 +50,13 @@ You write a plain-text script with lightweight markers (`[A]`, `[B]`, `[1000]`, 
 Text before the first role marker is spoken by role A. An unclosed tone tag stays effective until the end of the text; a nested tone tag replaces the current one.
 
 ```
-[A]Hello, I am voice A. [B]And I am voice B. [1000][C]After a 1-second pause, voice C. [R]
+[A]Hello, I am voice A. [B]And I am voice B. [1000][C]After a 1-second pause, voice C. [E]I am voice E. [R]
 [A][sad]This part sounds sad... [/sad][excited]and this part sounds excited![/excited]
 ```
 
 ## Usage Guide
 
-1. **Assign voices** — in _Voice Settings_ on the right, pick a neural voice for each role used in the script and adjust rate / volume / pitch if needed.
+1. **Assign voices** — in _Voice Settings_ on the right, pick a neural voice for each role used in the script (click **Add Role** to extend beyond A–D, up to 15) and adjust rate / volume / pitch if needed.
 2. **Write the script** — type or paste text in the editor and use the toolbar buttons to insert role tags, pauses and beeps.
 3. **(Optional) Add audio extras** — in the _Audio Extras_ panel below the voice settings, choose a local file for intro / outro / background music and drag each volume slider (0–100 %).
    - Intro plays before the narration; outro plays after it.

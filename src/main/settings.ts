@@ -5,14 +5,23 @@ import type {
   CloudProvidersSettings,
   CloudProxySettings,
   PiperFallback,
+  RoleId,
   RoleVoiceSettings
 } from '../shared/types'
-import { ROLE_IDS, createDefaultCloudProviders, DEFAULT_CLOUD_PROXY } from '../shared/types'
+import {
+  ALL_ROLE_IDS,
+  DEFAULT_ROLE_IDS,
+  isRoleId,
+  createDefaultCloudProviders,
+  DEFAULT_CLOUD_PROXY
+} from '../shared/types'
 
 export type { PiperFallback }
 
 export interface SettingsSchema {
   roleSettings: RoleVoiceSettings
+  /** 当前界面激活的角色列表（A–O 子集，长度 4–15；默认 A–D），跨重启持久化 */
+  activeRoleIds: RoleId[]
   outputPath: string
   audioFormat: AudioFormat
   /** 界面语言偏好（'' = 跟随系统语言） */
@@ -30,13 +39,14 @@ export interface SettingsSchema {
 
 const defaultRoleSettings = (): RoleVoiceSettings =>
   Object.fromEntries(
-    ROLE_IDS.map((id) => [id, { voice: '', rate: 0, volume: 0, pitch: 0 }])
+    ALL_ROLE_IDS.map((id) => [id, { voice: '', rate: 0, volume: 0, pitch: 0 }])
   ) as RoleVoiceSettings
 
 /** 用户设置持久化（基于 electron-store，字段写入后自动落盘） */
 const store = new Store<SettingsSchema>({
   defaults: {
     roleSettings: defaultRoleSettings(),
+    activeRoleIds: [...DEFAULT_ROLE_IDS],
     outputPath: '',
     audioFormat: 'wav',
     locale: '',
@@ -116,7 +126,44 @@ function decryptCloudProviders(cp: CloudProvidersSettings): CloudProvidersSettin
   }
 }
 
+/**
+ * 规范化角色设置：保证返回值含全部 15 个角色键（兼容旧版本只存了 A–D 的存量数据）。
+ * 缺失角色补默认值，不丢弃已有配置。
+ */
+function normalizeRoleSettings(value: unknown): RoleVoiceSettings {
+  const merged = defaultRoleSettings()
+  const raw = (value ?? {}) as Record<string, unknown>
+  for (const id of ALL_ROLE_IDS) {
+    const entry = (raw[id] ?? {}) as Record<string, unknown>
+    merged[id] = {
+      voice: typeof entry.voice === 'string' ? entry.voice : '',
+      rate: typeof entry.rate === 'number' && Number.isFinite(entry.rate) ? entry.rate : 0,
+      volume: typeof entry.volume === 'number' && Number.isFinite(entry.volume) ? entry.volume : 0,
+      pitch: typeof entry.pitch === 'number' && Number.isFinite(entry.pitch) ? entry.pitch : 0
+    }
+  }
+  return merged
+}
+
+/**
+ * 规范化激活角色列表：过滤非法 ID、去重、保持 A→O 顺序，并保证至少含默认 4 个。
+ */
+function normalizeActiveRoleIds(value: unknown): RoleId[] {
+  const raw = Array.isArray(value) ? value : []
+  const set = new Set<RoleId>(DEFAULT_ROLE_IDS)
+  for (const id of raw) {
+    if (typeof id === 'string' && isRoleId(id)) set.add(id)
+  }
+  return ALL_ROLE_IDS.filter((id) => set.has(id))
+}
+
 export function getSetting<K extends keyof SettingsSchema>(key: K): SettingsSchema[K] {
+  if (key === 'roleSettings') {
+    return normalizeRoleSettings(store.get(key)) as SettingsSchema[K]
+  }
+  if (key === 'activeRoleIds') {
+    return normalizeActiveRoleIds(store.get(key)) as SettingsSchema[K]
+  }
   const value = store.get(key)
   if (key === 'cloudProviders') {
     return decryptCloudProviders(value as CloudProvidersSettings) as SettingsSchema[K]

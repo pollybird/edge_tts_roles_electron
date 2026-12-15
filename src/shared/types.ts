@@ -1,7 +1,44 @@
-/** 角色标识，对应文本标记 [A]/[B]/[C]/[D] */
-export type RoleId = 'A' | 'B' | 'C' | 'D'
+/**
+ * 角色标识，对应文本标记 [A]/[B]/…/[O]，共 15 个。
+ * 默认激活前 4 个（A–D），用户可在主界面添加至最多 15 个。
+ */
+export type RoleId =
+  'A' | 'B' | 'C' | 'D' | 'E' | 'F' | 'G' | 'H' | 'I' | 'J' | 'K' | 'L' | 'M' | 'N' | 'O'
 
-export const ROLE_IDS: readonly RoleId[] = ['A', 'B', 'C', 'D']
+/** 全部可用角色（上限 15）；roleSettings 始终为每个角色预填默认值 */
+export const ALL_ROLE_IDS: readonly RoleId[] = [
+  'A',
+  'B',
+  'C',
+  'D',
+  'E',
+  'F',
+  'G',
+  'H',
+  'I',
+  'J',
+  'K',
+  'L',
+  'M',
+  'N',
+  'O'
+]
+
+/** 默认激活的角色（界面初始显示）；A–D 不可移除，保证下限 4 */
+export const DEFAULT_ROLE_IDS: readonly RoleId[] = ['A', 'B', 'C', 'D']
+
+/** 角色数量上限 */
+export const MAX_ROLES = ALL_ROLE_IDS.length
+
+/** 兼容旧引用：等价于 ALL_ROLE_IDS */
+export const ROLE_IDS = ALL_ROLE_IDS
+
+const ROLE_ID_SET = new Set<string>(ALL_ROLE_IDS)
+
+/** 校验字符串是否为合法角色 ID（A–O） */
+export function isRoleId(s: string): s is RoleId {
+  return ROLE_ID_SET.has(s)
+}
 
 /** 单个角色的语音参数（偏移量语义与 edge-tts 的 prosody 参数一致） */
 export interface VoiceSettings {
@@ -16,6 +53,12 @@ export interface VoiceSettings {
 }
 
 export type RoleVoiceSettings = Record<RoleId, VoiceSettings>
+
+/** 从配置文件加载的角色设置：settings 为规范化后的全部配置，activeIds 为文件中实际出现的角色（决定界面展开数量） */
+export interface LoadedRoleSettings {
+  settings: RoleVoiceSettings
+  activeIds: RoleId[]
+}
 
 /** 语气标签集合（语法 [tone]...[/tone]，作用范围到闭合标签或文末） */
 export type ToneId = 'happy' | 'sad' | 'angry' | 'gentle' | 'excited' | 'calm'
@@ -161,8 +204,8 @@ export interface RendererApi {
   readAudioFile(filePath: string): Promise<Uint8Array>
   /** 将四角色的发音人/语速/音量/音调保存为 JSON 配置文件，返回保存路径（取消返回 null） */
   saveRoleSettings(settings: RoleVoiceSettings): Promise<string | null>
-  /** 从 JSON 配置文件加载角色语音设置（取消或校验失败返回 null） */
-  loadRoleSettings(): Promise<RoleVoiceSettings | null>
+  /** 从 JSON 配置文件加载角色语音设置（取消或校验失败返回 null）；activeIds 决定界面展开的角色数 */
+  loadRoleSettings(): Promise<LoadedRoleSettings | null>
   /** 订阅主进程“语言”菜单切换广播（启动偏好通过 getSetting('locale') 读取），返回取消订阅函数 */
   onLocaleChanged(cb: (code: string) => void): () => void
   /** 拒绝用户协议时退出应用 */

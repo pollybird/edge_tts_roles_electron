@@ -135,3 +135,35 @@ describe('parseText 语气标签', () => {
     expect(parseText('[/happy]词')).toEqual([{ type: 'text', text: '词', role: 'A' }])
   })
 })
+
+// 角色扩展（v2.1.0）：[E]…[O] 共 11 个新增角色标记可识别并切换；[P] 及以后按普通文本
+describe('parseText 角色扩展 A–O', () => {
+  it('[E]…[O] 均可切换角色', () => {
+    expect(parseText('[E]五[F]六[G]七[H]八[I]九[J]十[K]十一[L]十二[M]十三[N]十四[O]十五')).toEqual([
+      { type: 'text', text: '五', role: 'E' },
+      { type: 'text', text: '六', role: 'F' },
+      { type: 'text', text: '七', role: 'G' },
+      { type: 'text', text: '八', role: 'H' },
+      { type: 'text', text: '九', role: 'I' },
+      { type: 'text', text: '十', role: 'J' },
+      { type: 'text', text: '十一', role: 'K' },
+      { type: 'text', text: '十二', role: 'L' },
+      { type: 'text', text: '十三', role: 'M' },
+      { type: 'text', text: '十四', role: 'N' },
+      { type: 'text', text: '十五', role: 'O' }
+    ])
+  })
+
+  it('新增角色与默认角色混用并持续生效', () => {
+    expect(parseText('[A]甲[E]乙[500]丙')).toEqual([
+      { type: 'text', text: '甲', role: 'A' },
+      { type: 'text', text: '乙', role: 'E' },
+      { type: 'pause', durationMs: 500 },
+      { type: 'text', text: '丙', role: 'E' }
+    ])
+  })
+
+  it('[P] 超出 A–O 范围，按普通文本保留（不切换角色）', () => {
+    expect(parseText('[O]末[P]文')).toEqual([{ type: 'text', text: '末[P]文', role: 'O' }])
+  })
+})

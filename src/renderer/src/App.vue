@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { onMounted, reactive, ref, watch } from 'vue'
+import { computed, onMounted, reactive, ref, watch } from 'vue'
 import TextEditor from './components/TextEditor.vue'
 import RoleSettings from './components/RoleSettings.vue'
 import AudioExtrasPanel from './components/AudioExtrasPanel.vue'
@@ -20,7 +20,12 @@ import type {
   SubtitleFormat,
   VoiceInfo
 } from '../../shared/types'
-import { ROLE_IDS, createDefaultAudioExtras } from '../../shared/types'
+import {
+  ALL_ROLE_IDS,
+  DEFAULT_ROLE_IDS,
+  MAX_ROLES,
+  createDefaultAudioExtras
+} from '../../shared/types'
 import { useI18n, applyLocaleLocal } from './composables/useI18n'
 
 const { t, locale } = useI18n()
@@ -127,9 +132,48 @@ function handleUpdateNever(): void {
 
 const roleSettings = reactive<RoleVoiceSettings>(
   Object.fromEntries(
-    ROLE_IDS.map((id) => [id, { voice: '', rate: 0, volume: 0, pitch: 0 }])
+    ALL_ROLE_IDS.map((id) => [id, { voice: '', rate: 0, volume: 0, pitch: 0 }])
   ) as RoleVoiceSettings
 )
+
+/** 当前界面激活的角色列表（A–O 子集，4–15 个；默认 A–D），跨重启持久化 */
+const activeRoleIds = ref<RoleId[]>([...DEFAULT_ROLE_IDS])
+
+/** 是否还能添加角色（未达 15 上限） */
+const canAddRole = computed(() => activeRoleIds.value.length < MAX_ROLES)
+
+/** 角色是否可移除（仅用户添加的 E–O 可移除，A–D 为默认不可移除，保证下限 4） */
+function canRemoveRole(id: RoleId): boolean {
+  return !DEFAULT_ROLE_IDS.includes(id)
+}
+
+/** 添加下一个角色（按 A→O 顺序取第一个未激活的） */
+function handleAddRole(): void {
+  const next = ALL_ROLE_IDS.find((id) => !activeRoleIds.value.includes(id))
+  if (next) activeRoleIds.value = [...activeRoleIds.value, next]
+}
+
+/** 移除指定角色（仅 E–O；设置保留在 store 中，重新添加时恢复） */
+function handleRemoveRole(id: RoleId): void {
+  if (canRemoveRole(id)) {
+    activeRoleIds.value = activeRoleIds.value.filter((x) => x !== id)
+  }
+}
+
+/* ---- 角色设置 / 激活列表跨重启持久化（写入 electron-store）---- */
+let persistTimer: ReturnType<typeof setTimeout> | null = null
+/** 防抖写回：滑块拖动时避免频繁落盘 */
+function persistRoleSettings(): void {
+  if (persistTimer) clearTimeout(persistTimer)
+  persistTimer = setTimeout(() => {
+    void window.api.setSetting('roleSettings', JSON.parse(JSON.stringify(roleSettings)))
+  }, 250)
+}
+function persistActiveRoleIds(): void {
+  void window.api.setSetting('activeRoleIds', [...activeRoleIds.value])
+}
+watch(roleSettings, persistRoleSettings, { deep: true })
+watch(activeRoleIds, persistActiveRoleIds)
 
 /** 前奏 / 尾声 / 背景音乐（路径 + 每路音量 0~100%） */
 const audioExtras = reactive<AudioExtras>(createDefaultAudioExtras())
@@ -186,7 +230,7 @@ async function startPreview(content: string, selectionOnly: boolean): Promise<vo
     return
   }
   let finalText = trimmed
-  if (!/\[[ABCD]\]/.test(finalText)) {
+  if (!/\[[A-O]\]/.test(finalText)) {
     finalText = `[A]${finalText}`
   }
   running.value = true
@@ -216,10 +260,14 @@ async function handleStop(): Promise<void> {
   await window.api.stop()
 }
 
-/** 保存当前角色语音配置到 JSON 文件 */
+/** 保存当前角色语音配置到 JSON 文件（仅写入当前激活的角色，保持文件简洁） */
 async function handleSaveConfig(): Promise<void> {
   try {
-    const savedPath = await window.api.saveRoleSettings(snapshotSettings())
+    const full = JSON.parse(JSON.stringify(roleSettings)) as RoleVoiceSettings
+    const activeOnly = Object.fromEntries(
+      activeRoleIds.value.map((id) => [id, full[id]])
+    ) as RoleVoiceSettings
+    const savedPath = await window.api.saveRoleSettings(activeOnly)
     if (savedPath) progressMessage.value = t('message.configSaved', { path: savedPath })
   } catch (err) {
     showError(err)
@@ -252,14 +300,17 @@ function handleUpdateTrack(
   }
 }
 
-/** 从 JSON 文件加载角色语音配置（逐字段写回以保持响应式） */
+/** 从 JSON 文件加载角色语音配置：文件中的角色设置覆盖当前值，文件新增的角色自动展开到界面 */
 async function handleLoadConfig(): Promise<void> {
   try {
     const loaded = await window.api.loadRoleSettings()
     if (!loaded) return
-    for (const id of ROLE_IDS) {
-      Object.assign(roleSettings[id], loaded[id])
+    for (const id of loaded.activeIds) {
+      Object.assign(roleSettings[id], loaded.settings[id])
     }
+    // 激活列表取并集：配置含 E/F 时界面自动展开；不破坏用户已有的额外角色
+    const merged = new Set<RoleId>([...activeRoleIds.value, ...loaded.activeIds])
+    activeRoleIds.value = ALL_ROLE_IDS.filter((id) => merged.has(id))
     progressMessage.value = t('message.configLoaded')
   } catch (err) {
     showError(err)
@@ -409,6 +460,11 @@ onMounted(() => {
     // 首次运行门槛：未同意用户协议前强制弹出，模态遮罩锁定主界面
     agreementRequired.value = !(await window.api.getSetting<boolean>('agreementAccepted'))
 
+    // 恢复上次的角色设置与激活角色数量（跨重启持久化）
+    const savedRoleSettings = await window.api.getSetting<RoleVoiceSettings>('roleSettings')
+    for (const id of ALL_ROLE_IDS) Object.assign(roleSettings[id], savedRoleSettings[id])
+    activeRoleIds.value = await window.api.getSetting<RoleId[]>('activeRoleIds')
+
     // 窗口标题与初始状态栏随系统语言
     document.title = t('app.title')
     progressMessage.value = t('message.ready')
@@ -431,12 +487,15 @@ onMounted(() => {
         ref="editorRef"
         v-model:text="text"
         :running="running"
+        :active-role-ids="activeRoleIds"
         @preview-all="handlePreviewAll"
         @preview-selection="handlePreviewSelection"
       />
       <div class="side-column">
         <RoleSettings
           :settings="roleSettings"
+          :active-role-ids="activeRoleIds"
+          :can-add-role="canAddRole"
           :voices="voices"
           :offline-mode="piperStrategy === 'prefer'"
           :offline-voices="piperVoices"
@@ -444,6 +503,8 @@ onMounted(() => {
           @save-config="handleSaveConfig"
           @load-config="handleLoadConfig"
           @update-role="handleUpdateRole"
+          @add-role="handleAddRole"
+          @remove-role="handleRemoveRole"
         />
         <AudioExtrasPanel :extras="audioExtras" @update-track="handleUpdateTrack" />
       </div>

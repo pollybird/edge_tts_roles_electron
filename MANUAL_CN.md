@@ -1,8 +1,8 @@
 # edge-tts-roles 使用手册
 
-**Edge-TTS 多角色音频生成器**（v2.0.6）
+**Edge-TTS 多角色音频生成器**（v2.0.10）
 
-一个将带标记的文本脚本转换为多人配音音频的桌面应用。它默认利用微软 Edge 在线语音合成服务（亦可选配内置离线引擎），让你为不同的说话人分配不同的神经网络音色，在一个脚本里自由切换角色、控制停顿、插入提示音，并支持配乐，最终导出为 WAV / MP3 / OGG / FLAC 音频文件。
+一个将带标记的文本脚本转换为多人配音音频的桌面应用。它默认利用微软 Edge 在线语音合成服务（亦可选配内置离线引擎，或接入 Google / 讯飞 / 火山等云语音服务商），让你为不同的说话人分配不同的神经网络音色，在一个脚本里自由切换角色、控制停顿、插入提示音，并支持配乐，最终导出为 WAV / MP3 / OGG / FLAC 音频文件。
 
 > 本手册同时面向**最终用户**与**开发者**，前半部分为使用指南，后半部分为开发、构建与发布指南。
 
@@ -53,7 +53,7 @@
 **Edge TTS 多角色音频生成器（edge-tts-roles）** 是一款本地桌面应用：
 
 - 输入一段**纯文本脚本**，在文本中插入轻量标记：`[A]`、`[B]`、`[1000]`、`[R]`；
-- 为 **四个角色（A–D）** 分别指定一个**神经网络发音人**，并各自调节语速、音量、音调；
+- 为 **各角色（A–O，默认启用 A–D，最多 15 个）** 分别指定一个**神经网络发音人**，并各自调节语速、音量、音调；
 - 应用逐段调用微软 Edge 在线语音服务完成合成，自动拼接停顿与提示音；
 - 可选择性混入**前奏、尾声、背景音乐**；
 - 最终导出 WAV（32 位浮点）、MP3、OGG、FLAC 音频，并可同步导出与音频样本级对齐的 LRC / SRT 字幕。
@@ -62,7 +62,7 @@
 
 | 特性 | 说明 |
 | --- | --- |
-| 四角色配音 | 每个角色独立配置发音人、语速（rate）、音量（volume）、音调（pitch） |
+| 多角色配音（最多 15 个） | 每个角色（A–O，默认 A–D）独立配置发音人、语速（rate）、音量（volume）、音调（pitch），可动态添加 / 移除角色 |
 | 标记式脚本 | 无需离开文本即可切换角色、插入毫秒级停顿和蜂鸣声 |
 | 完整音色库 | 音色从服务端动态获取，按语言分组，显示本地化名称 |
 | 长文本可靠合成 | 每段最多自动重试 15 次；空闲连接 15 秒看门狗；带抖动退避；合成完整性三重校验，截断片段绝不落盘缓存 |
@@ -71,10 +71,13 @@
 | 即时试听 | 导出的前先试听全部文本或仅试听选中文本（含附加音频混音效果） |
 | 字幕同步生成 | 导出音频的同时生成 LRC / SRT 字幕，时间戳与音频样本级对齐；角色前缀【A】（LRC）/ [A]（SRT）；前奏 / 尾声自动偏移 |
 | 四种输出格式 | WAV、MP3（44.1kHz，默认）、OGG Vorbis、FLAC（内置 ffmpeg，无需系统安装） |
-| 配置导入/导出 | 四个角色的全部设置保存为 JSON 文件，跨脚本复用 |
+| 配置导入/导出 | 启用角色的全部设置保存为 JSON 文件，跨脚本复用；含额外角色（E–O）的配置加载时自动展开角色列表 |
 | 9 种界面语言 | 简体中文、繁体中文、英语、法语、德语、西班牙语、俄语、日语、阿拉伯语（含 RTL 排版） |
 | 自动更新 | 启动后静默检查更新，也可手动检查；发现新版本先弹窗确认（可跳过该版本）；简体中文系统默认优先 GitCode 更新源，其余环境 GitHub 优先（双向回退） |
 | 离线引擎 | 内置 Piper 神经网络语音合成（可选）：从 53 种语言的精选目录按需下载模型即可完全离线合成；三种策略——在线优先（默认）/ 仅在线 / 仅离线 |
+| 云语音服务商 | 可选接入 Google Cloud TTS / 讯飞 / 火山引擎；在「设置 → 语音服务商」配置凭据并可一键测试连接，启用后其音色出现在发音人下拉（仅离线模式下隐藏）（v2.0.8） |
+| 语气标签 | 六种语气标记 `[happy]`/`[sad]`/`[angry]`/`[gentle]`/`[excited]`/`[calm]` … `[/tone]`，叠加在角色参数之上，对所有引擎通用，可嵌套（v2.0.8） |
+| 诊断信息 | 「帮助 → 诊断信息」一键收集版本 / 平台 / 二进制路径 / 缓存占用 / 已下载模型清单，便于反馈问题（v2.0.7） |
 
 ### 1.2 注意事项
 
@@ -93,7 +96,7 @@
 | 平台 | 安装包 | 架构 |
 | --- | --- | --- |
 | Windows | `edge-tts-roles-*-setup.exe`（NSIS 安装向导） | x64 / arm64 |
-| macOS | `.dmg`（拖入「应用程序」）或 `.zip` | Intel (x64) / Apple Silicon (arm64) |
+| macOS | `.dmg`（拖入「应用程序」） | Intel (x64) / Apple Silicon (arm64) |
 | Linux | `.AppImage` / `.deb` / `.rpm` | x86_64 / arm64 |
 
 安装说明：
@@ -123,7 +126,7 @@
 ┌──────────────────────────────────────────────────────────────┐
 │ 菜单栏：文件  编辑  语言(L)  设置(S)  帮助                       │
 ├───────────────────────────────┬──────────────────────────────┤
-│                               │  角色语音设置（A/B/C/D）      │
+│                               │  角色语音设置（A–O，默认 A–D） │
 │       文本编辑器               │  ──────────────────────────  │
 │       （含工具栏与查找栏）      │  附加音频（前奏/尾声/背景音乐）│
 │                               │                              │
@@ -132,8 +135,8 @@
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **文本编辑器**（左侧）：编写与编辑脚本，含角色/停顿/蜂鸣插入按钮、快速停顿、查找替换。
-- **角色语音设置**（右上）：为 A–D 四个角色选择发音人并调整参数。
+- **文本编辑器**（左侧）：编写与编辑脚本，含角色 / 更多角色 / 语气 / 停顿 / 蜂鸣插入按钮、快速停顿、查找替换。
+- **角色语音设置**（右上）：为各角色（默认 A–D，可通过「添加角色」扩展至最多 15 个）选择发音人并调整参数。
 - **附加音频**（右下）：选择本地音频作为前奏 / 尾声 / 背景音乐。
 - **输出面板**（底部）：选择输出路径、格式，触发生成并查看进度。
 
@@ -158,7 +161,7 @@
 [C]停顿一秒后由我接话，感谢大家。[R]
 ```
 
-也可点击工具栏的 `[A]` `[B]` `[C]` `[D]` 按钮把标记插入光标处。
+也可点击工具栏的角色按钮（`[A]`–`[D]`，或「更多角色」下拉中的 E–O）把标记插入光标处。
 
 ### 第三步：试听
 
@@ -183,9 +186,10 @@
 
 | 标记 | 含义 |
 | --- | --- |
-| `[A]` / `[B]` / `[C]` / `[D]` | 从此处起切换为角色 A / B / C / D |
+| `[A]` … `[O]` | 从此处起切换为角色 A–O（默认启用 A–D；E–O 须先在「角色语音设置」中「添加角色」后才可用）。后续文本直到下一个角色标记前都由该角色朗读 |
 | `[数字]` | 插入对应**毫秒数**的纯静音停顿，如 `[1000]` = 1 秒（任意非负整数） |
 | `[R]` | 插入一段 **500 ms / 1000 Hz** 的蜂鸣提示音（带淡入淡出，无爆音） |
+| `[happy]` / `[sad]` / `[angry]` / `[gentle]` / `[excited]` / `[calm]` … `[/tone]` | 用指定语气朗读所围文本，语气折算为语速 / 音量 / 音调偏移，叠加在当前角色参数之上；可用 `[/tone]` 显式闭合（不闭合则延续到文末或下一个语气标签），可嵌套（内层优先），对所有引擎通用 |
 
 规则与示例：
 
@@ -205,16 +209,17 @@
 - 未知标记（如 `[X]`）不会被解析，会**原样作为文本**由当前角色朗读；
 - 连续标记之间无文本时，不会产生空的朗读片段；
 - 标记内的数字解析为毫秒；非法格式（如 `[abc]`、`[]`）按普通文本处理；
-- 角色 A–D **必须分别配置发音人**，否则生成时会提示「角色 X 尚未选择发音人」。
+- 脚本中用到的角色（A–O）**必须已配置发音人**，否则生成时会提示「角色 X 尚未选择发音人」；
+- 语气标签以开标签作用于后续文本，直到 `[/tone]` 闭合、出现新的开标签或文末；语气偏移叠加在角色参数之上并夹取到滑块允许范围。
 
 ---
 
 ## 5. 角色语音设置
 
-### 5.1 四个角色与发音人
+### 5.1 角色与发音人（A–O，默认 A–D）
 
-- 四个角色的英文编号为 A、B、C、D，界面文案随语言显示（如英文界面为 Role A–D）。
-- 每个角色的下拉框中可搜索、浏览全部 Edge TTS 音色，按语言分成组。
+- 角色编号为 A–O，共 15 个；界面文案随语言显示（如英文界面为 Role A–Role O）。默认启用 A–D，可通过「添加角色」按顺序扩展到 E–O（最多 15 个，达到上限时按钮禁用并提示），通过「移除角色」移除已添加的角色（默认的 A–D 不可移除）。启用的角色集合与各角色设置跨重启持久化。
+- 每个角色的下拉框中可搜索、浏览全部可用音色：默认包含 Edge 在线音色；启用离线引擎或云语音服务商后，对应音色以独立分组出现（仅离线模式下隐藏云音色），按语言分成组。
 - 音色显示格式为「人名 - 语言（国家/地区）- 性别」，悬停选项可看到音色内部代号（如 `zh-CN-XiaoxiaoNeural`）。
 
 ### 5.2 三项声音参数
@@ -229,7 +234,7 @@
 
 ### 5.3 音色配置导入 / 导出
 
-把四角色的选择保存为 JSON 文件，方便在多个脚本间复用：
+把当前启用角色的选择保存为 JSON 文件，方便在多个脚本间复用：
 
 - **保存配置**：`Ctrl/Cmd + Shift + S`（或点右侧面板「保存」按钮）→ 选择保存位置。
 - **加载配置**：`Ctrl/Cmd + Shift + O`（或「加载」按钮）→ 选择之前的 JSON 文件。
@@ -245,14 +250,17 @@
     "A": { "voice": "zh-CN-XiaoxiaoNeural", "rate": 0, "volume": 0, "pitch": 0 },
     "B": { "voice": "zh-CN-YunxiNeural", "rate": 5, "volume": -10, "pitch": 2 },
     "C": { "voice": "", "rate": 0, "volume": 0, "pitch": 0 },
-    "D": { "voice": "", "rate": 0, "volume": 0, "pitch": 0 }
+    "D": { "voice": "", "rate": 0, "volume": 0, "pitch": 0 },
+    "E": { "voice": "zh-CN-XiaohanNeural", "rate": 0, "volume": 0, "pitch": 0 }
   }
 }
 ```
 
+> 导出文件只包含当前**启用**角色的键（默认 A–D）。若文件中出现 E–O 等额外角色，加载时界面会自动展开到这些角色，无需手动逐个添加。
+
 加载时的校验规则：
 
-- 兼容两种形态：带 `roleSettings` 包装的导出文件，或直接是四角色的裸对象；
+- 兼容两种形态：带 `roleSettings` 包装的导出文件，或直接是角色设置的裸对象；
 - 数值字段会被取整并夹取到 −100 ~ +100；
 - 至少有一个角色选择了发音人，否则提示「配置中未包含有效的发音人」；
 - 未填写的角色使用空值（生成时会提示，如需用则补选发音人）。
@@ -283,6 +291,20 @@
 - 模型保存在应用数据目录的 `piper-voices/` 下；
 - 尚未下载任何模型时，仅离线模式的发音人下拉会显示指向该对话框的引导提示。
 
+### 5.5 云语音服务商（Google / 讯飞 / 火山）
+
+除 Edge 在线发音人与 Piper 离线引擎外，应用还支持接入三家云 TTS 服务商作为可选音色来源：**Google Cloud Text-to-Speech**、**讯飞（iFlytek）**、**火山引擎（Volcengine）**。
+
+打开对话框：菜单栏 **设置 → 语音服务商**。在对话框中：
+
+- 为对应服务商打开「启用」开关；
+- 填写所需字段（如 API Key / 应用凭据等，各服务商字段不同）；
+- 点击「测试连接」一键验证凭据是否可用。
+
+启用并配置成功后，对应音色会以独立分组出现在各角色的发音人下拉中（音色 id 前缀分别为 `google:` / `xfyun:` / `volc:`），与 Edge / Piper 音色走同一套分段合成管线与磁盘缓存，付费 API 失败时最多自动重试 3 次。当离线策略设为「仅离线」时，云音色会被隐藏。
+
+安全说明：凭据在落盘时通过 Electron `safeStorage` 加密（使用操作系统钥匙串）；`safeStorage` 不可用时回退为明文，解密失败则视为历史明文迁移。启用开关本身保持明文布尔值。
+
 ---
 
 ## 6. 文本编辑器
@@ -291,7 +313,8 @@
 
 | 工具区 | 按钮/控件 | 作用 |
 | --- | --- | --- |
-| 角色标记 | `[A]` `[B]` `[C]` `[D]` | 在光标处插入对应角色切换标记 |
+| 角色标记 | `[A]` `[B]` `[C]` `[D]` + 「更多角色」下拉 | 在光标处插入对应角色切换标记（下拉提供 E–O） |
+| 语气 | 语气选择器 + 「插入语气」 | 插入 `[tone]…[/tone]`：有选区则包裹选区，无选区则插入空对并将光标置于中间 |
 | 停顿 | 「插入停顿」+ 毫秒输入框 | 输入毫秒数（默认 1000，范围 10–10000）后插入 `[数值]` |
 | 快速停顿 | ⏱ 0.5s / 1s / 2s / 3s / 5s | 一键插入对应秒数的停顿标记 |
 | 提示音 | 「插入蜂鸣」 | 在光标处插入 `[R]` |
@@ -304,7 +327,8 @@
 
 编辑器会在输入时实时高亮标记：
 
-- 角色标记 `[A]`–`[D]`：高亮为角色色；
+- 角色标记 `[A]`–`[O]`：高亮为角色色；
+- 语气标签 `[happy]`…`[/tone]`：高亮为语气色；
 - 停顿 `[数字]`：高亮为停顿色；
 - 蜂鸣 `[R]`：高亮为提示音色。
 
@@ -501,7 +525,7 @@
 
 **Q2：提示「角色 X 尚未选择发音人」怎么办？**
 
-进入「角色语音设置」为该角色选择发音人。四个角色独立配置，用到的角色都必须有发音人；不使用的角色可留空。
+进入「角色语音设置」为该角色选择发音人。各角色独立配置，脚本中用到的角色（A–O）都必须有发音人；不使用的角色可留空。
 
 **Q3：网络不好时生成会失败吗？**
 
@@ -527,7 +551,7 @@
 
 可以，导出的是标准音频文件，任何播放器都可打开。
 
-**Q9：如何把四角色的设置分享给别人？**
+**Q9：如何把角色的设置分享给别人？**
 
 在「角色语音设置」中点「保存」，把 JSON 文件发给对方，对方点「加载」即可复用。
 
@@ -544,6 +568,18 @@
 
 另外 LRC 角色前缀使用全角【A】而非 `<A>`，是因为尖括号会被部分播放器当作逐字时间标签误解析，导致整行被丢弃。
 
+**Q12：如何使用第 5 个及更多角色？**
+
+默认启用 A–D。在「角色语音设置」面板点击「添加角色」，即可按顺序启用 E、F……直至最多 15 个（A–O）；达到上限时按钮会禁用并提示。点击「移除角色」可移除已添加的角色（默认的 A–D 不可移除）。新增的角色会出现在编辑器工具栏（「更多角色」下拉）与标记语法中，其设置与启用集合跨重启持久化。加载一份含 E–O 的配置文件也会自动展开到对应角色。
+
+**Q13：云语音服务商的凭据安全吗？**
+
+在「设置 → 语音服务商」填入的凭据，保存时通过 Electron `safeStorage` 加密后再写入磁盘（使用操作系统钥匙串），不会以明文出现在配置文件中；只有启用开关保持明文布尔值。系统不支持 `safeStorage` 时会回退为明文，解密失败则视为历史明文自动迁移。
+
+**Q14：语气标签怎么用？**
+
+在文本中用 `[happy]`、`[sad]`、`[angry]`、`[gentle]`、`[excited]`、`[calm]` 标记某段文本的语气，用 `[/tone]` 闭合（不闭合则延续到文末或下一个语气标签）。语气会折算为语速 / 音量 / 音调的偏移，叠加在当前角色的参数之上，对 Edge / Piper / 云服务商所有引擎都生效。也可用编辑器工具栏的语气选择器 + 「插入语气」按钮快速插入。
+
 ---
 
 ## 14. 故障排查
@@ -557,6 +593,8 @@
 | 缓存的音频与最新设置不一致 | 修改参数后缓存 key 变化，旧缓存不命中 | 属正常现象；不需要清理，缓存按 LRU 自动淘汰 |
 | 歌词/字幕与音频不同步 | 播放器缓存了旧字幕文件，或该播放器歌词引擎有缺陷 | 彻底退出播放器后重新打开；或换标准播放器（网易云音乐、VLC 等）验证 |
 | 菜单变英文/变回系统语言 | 语言偏好被重置或首次运行 | 通过「语言(L)」菜单重新选择，选择即持久化 |
+| 云音色不出现 / 提示未配置凭据 | 未在「设置 → 语音服务商」启用，或凭据错误未通过连接测试；或处于「仅离线」模式 | 启用服务商、核对凭据并点「测试连接」；确认离线策略不是「仅离线」 |
+| 需要收集环境信息反馈问题 | — | 打开「帮助 → 诊断信息」，一键复制版本 / 平台 / 二进制路径 / 缓存 / 模型清单 |
 
 ---
 
@@ -569,48 +607,55 @@ edge_tts_roles_electron/
 ├── src/
 │   ├── main/                 Electron 主进程
 │   │   ├── index.ts          应用生命周期、主窗口、启动初始化
-│   │   ├── ipc.ts            IPC 处理器：文件对话框、配置导入导出、协议退出等
+│   │   ├── ipc.ts            IPC 处理器：文件对话框、配置导入导出、云音色/凭据测试、诊断、协议退出等
 │   │   ├── ttsService.ts     合成管线编排：解析→合成→字幕采集→附加音频混音→编码
 │   │   ├── tts/              TTS 职责子模块
-│   │   │   ├── provider/             TTS Provider 抽象层（TTSProvider 接口 +
-│   │   │   │                         edgeTtsProvider 默认实现，可替换离线引擎）
-│   │   │   ├── voiceCatalog.ts       语音列表缓存
+│   │   │   ├── provider/             TTS Provider 抽象层（接口 + edgeTtsProvider / piperProvider）
+│   │   │   ├── cloud/                云 TTS 服务商（google / xfyun / volc provider + 目录 + 代理）
+│   │   │   ├── piper/                Piper 离线引擎（模型目录 / 定位 / 模型管理）
+│   │   │   ├── voiceCatalog.ts       语音列表缓存（Edge + 云 + Piper 汇总）
 │   │   │   ├── segmentCache.ts       片段 PCM 磁盘缓存（断点续传/LRU，键版本化 v3）
 │   │   │   └── segmentSynthesizer.ts 单片段流式合成、重试、空闲看门狗、完整性校验
 │   │   ├── subtitles.ts      字幕生成（LRC/SRT，按 PCM 样本计数与音频对齐）
-│   │   ├── audioProcessor.ts PCM 运算 + ffmpeg 编解码（24kHz 立体声 f32）
+│   │   ├── audioProcessor/   PCM 运算 + ffmpeg 编解码（index/types/pcmOps/ffmpegOps）
+│   │   ├── diagnostics.ts    「帮助 → 诊断信息」数据采集（版本/平台/二进制/缓存/模型）
+│   │   ├── debug.ts          EDGE_TTS_DEBUG 统一调试开关（合成源 + 样本数日志）
 │   │   ├── ffmpegResolver.ts 运行时 ffmpeg 二进制路径解析（打包/开发/PATH 三级兜底）
 │   │   ├── updater.ts        electron-updater 集成层（事件转发、手动/静默检查、确认弹窗判定）
 │   │   ├── updatePrompt.ts   「不再提示此版本」判定（纯函数，可单测）
 │   │   ├── updateFeed.ts     更新源探测（纯逻辑，可注入 mock fetch 单测）
-│   │   ├── menu.ts           本地化系统菜单（文件/编辑/语言/帮助）
-│   │   └── settings.ts       electron-store 类型化配置（角色、输出、语言、协议、跳过的更新版本）
+│   │   ├── menu.ts           本地化系统菜单（文件/编辑/语言/设置/帮助）
+│   │   └── settings.ts       electron-store 类型化配置（角色设置、启用角色、云服务商凭据、输出、语言、协议、跳过的更新版本等）
 │   ├── preload/
 │   │   └── index.ts          contextBridge 暴露 window.api（类型见 shared/types）
 │   ├── renderer/             Vue 3 渲染进程
 │   │   ├── index.html
 │   │   └── src/
 │   │       ├── main.ts       启动引导：先应用持久化语言偏好再挂载应用
-│   │       ├── App.vue       根组件：状态编排、协议门槛、更新事件订阅
+│   │       ├── App.vue       根组件：状态编排、协议门槛、更新事件订阅、角色增删与持久化
 │   │       ├── components/   TextEditor、RoleSettings、AudioExtrasPanel、
 │   │       │                 OutputPanel、PreviewDialog、AgreementDialog、
-│   │       │                 UpdateDialog
+│   │       │                 CloudProvidersDialog、OfflineEngineDialog、UpdateDialog
 │   │       └── composables/  useI18n（响应式语言 + RTL）
 │   └── shared/               主进程与渲染进程共享（无 Electron 依赖）
 │       ├── types.ts          请求/响应类型与 RendererApi IPC 契约
 │       ├── ipc.ts            IPC 通道名（唯一事实来源）
-│       ├── textParser.ts     标记解析器
+│       ├── textParser.ts     标记解析器（角色 A–O + 语气标签）
 │       ├── voiceGroups.ts    音色分组/排序
 │       ├── voiceDisplay.ts   音色名本地化
-│       └── i18n/             i18n 核心 + 9 个语言包
-├── tests/                    vitest 单元测试
+│       └── i18n/             i18n 核心（index/buildLocaleNames/types）+ 9 个语言包
+├── tests/                    vitest 单元测试（17 文件 / 214 用例）
+├── e2e/                      Playwright + Electron UI 自动化（4 规格 / 14 用例）
+├── patches/                  patch-package 补丁（修复 edge-tts-universal 端点）
 ├── scripts/
 │   ├── download-ffmpeg-binaries.mjs   下载全平台 ffmpeg
+│   ├── download-piper-binaries.mjs    下载全平台 Piper 引擎二进制
+│   ├── sync-piper-catalog.mjs         从官方源同步 Piper 模型目录（--dry-run / --check）
 │   ├── package-dist.mjs               逐架构打包（规避静态 extraResources 限制）
 │   └── publish-gitcode.mjs            GitCode Release 镜像上传
 ├── .github/workflows/
-│   ├── ci.yml                typecheck / lint / test
-│   └── release.yml           v* 标签触发三平台发布
+│   ├── ci.yml                typecheck / lint / test / e2e
+│   └── release.yml           v* 标签触发三平台发布（build-linux-win + build-mac 两作业）
 ├── electron-builder.yml      打包配置（NSIS / DMG / AppImage / deb / rpm）
 ├── electron.vite.config.ts   electron-vite 配置
 └── package.json
@@ -622,7 +667,9 @@ edge_tts_roles_electron/
 | --- | --- |
 | 框架 | Electron 39、electron-vite 5 |
 | 渲染 | Vue 3.5（Composition API + `<script setup>`）、TypeScript 5.9 |
-| 语音合成 | `edge-tts-universal`（微软 Edge 在线 TTS 客户端，AGPL-3.0） |
+| 语音合成 | `edge-tts-universal`（Edge 在线）、Piper（离线）、Google / 讯飞 / 火山（云 TTS，可选） |
+| 凭据加密 | Electron `safeStorage`（系统钥匙串）加密云服务商凭据落盘 |
+| 依赖补丁 | `patch-package`（postinstall 自动应用 `patches/`，修复 edge-tts 端点） |
 | 音频处理 | `ffmpeg-static`（内置 ffmpeg 二进制） |
 | 持久化 | `electron-store` |
 | 自动更新 | `electron-updater` |
@@ -664,7 +711,7 @@ npm run build        # typecheck + electron-vite 构建（输出 out/）
 
 ### 18.1 单元测试（vitest）
 
-测试框架为 **vitest** 4.x，配置在 `vitest.config.mts`（Node 环境，仅覆盖 `tests/` 下的纯逻辑）；当前 **8 个测试文件、105 个用例全部通过**：
+测试框架为 **vitest** 4.x，配置在 `vitest.config.mts`（Node 环境，仅覆盖 `tests/` 下的纯逻辑）；当前 **17 个测试文件、214 个用例全部通过**：
 
 ```bash
 npm test
@@ -674,12 +721,17 @@ npm test
 
 | 模块 | 覆盖内容 |
 | --- | --- |
-| `textParser` | 标记解析、角色切换、停顿、蜂鸣、边界情况（`[X]` 原样保留、空文本、连续标记） |
+| `textParser` | 标记解析、角色切换（A–O）、语气标签、停顿、蜂鸣、边界情况（`[X]` 原样保留、空文本、连续标记） |
+| `roleIds` | 角色常量 A–O、默认启用集合（A–D）、最大数量（15）与增删边界 |
+| `applyTone` | 六种语气 → rate/volume/pitch 偏移折算、叠加与夹取、嵌套优先级 |
 | `voiceGroups` | 按系统默认语言优先的分组排序、同语言多 locale 合并、组内稳定排序 |
 | `voiceDisplay` | 人名/地区/性别词格式化与回退 |
 | `audioProcessor` | 静音生成、蜂鸣合成与淡入淡出、PCM 拼接、循环铺满、混音硬限幅、音量缩放 |
 | `subtitles` | LRC / SRT 格式化、时间戳格式与进位、角色前缀（【A】/ [A]）、换行折叠、空输入边界 |
 | `tts/segmentCache` + `tts/segmentSynthesizer` | 片段缓存键稳定性（含版本前缀）、退避表 ±20% 抖动、停止指令中断、段间冷却状态机、逐词文本尾部对齐判定 |
+| `tts/piper/*`（piperModels / piperProvider / piperStrategy） | 模型目录校验、多说话人默认 speaker、离线策略选源 |
+| `tts/cloud/*`（googleProvider / xfyunProvider / volcProvider / proxy） | 三家云 provider 请求构造、目录解析、代理与重试 |
+| `ttsService` | 合成管线编排与段调度 |
 | `updatePrompt` | 「不再提示此版本」按版本号持久化语义、手动检查无视跳过偏好 |
 | `updateFeed` | 简体中文系统 GitCode 优先、其余环境 GitHub 优先、双向回退（含 HTML 错误页识别）、双源失败分支、平台→latest*.yml 映射 |
 
@@ -687,7 +739,7 @@ npm test
 
 ### 18.2 UI 自动化测试（Playwright + Electron）
 
-框架为 **@playwright/test** 的 `_electron` 驱动，直接加载 `electron-vite build` 的产物（`out/`），无需下载浏览器；配置在 `playwright.config.ts`，用例位于 `e2e/`，当前 9 个用例：
+框架为 **@playwright/test** 的 `_electron` 驱动，直接加载 `electron-vite build` 的产物（`out/`），无需下载浏览器；配置在 `playwright.config.ts`，用例位于 `e2e/`，当前 **4 个规格文件、14 个用例**：
 
 ```bash
 npm run test:e2e
@@ -699,7 +751,8 @@ npm run test:e2e
 | --- | --- |
 | `e2e/agreement.spec.ts` | 首启协议弹窗强制显示、ESC/遮罩不可绕过、拒绝则退出、未勾选复选框重启仍弹、勾选后重启直接进入 |
 | `e2e/language.spec.ts` | 原生「语言」菜单切换（经主进程 Menu API 程序化点击）、界面文案即时切换、重启后偏好恢复 |
-| `e2e/editor-markers.spec.ts` | 角色标记 `[A]`–`[D]`、自定义毫秒停顿、蜂鸣 `[R]`、快捷停顿的插入与手输混排 |
+| `e2e/editor-markers.spec.ts` | 角色标记 `[A]`–`[O]`（含「更多角色」）、语气标签插入、自定义毫秒停顿、蜂鸣 `[R]`、快捷停顿的插入与手输混排 |
+| `e2e/offline-strategy.spec.ts` | 离线引擎三种策略（在线优先 / 仅在线 / 仅离线）下的发音人下拉与合成行为切换 |
 
 实现要点：
 
@@ -724,16 +777,15 @@ npm run build:unpack      # 解包版应用到 dist/（本地快速验证）
 ```bash
 npm run build:linux       # AppImage + deb + rpm（x64 + arm64）
 npm run build:win         # NSIS 安装包（x64 + arm64，Linux 上自动用 Wine）
-npm run build:mac         # DMG + ZIP（须在 macOS 上执行）
-npm run build:mac:zip     # 仅 ZIP（可在 Linux/Windows 上产出）
-npm run build:all         # linux + win + mac:zip（CI 发版用）
+npm run build:mac         # DMG（须在 macOS 上执行；不再产出 zip）
+npm run build:all         # linux + win + mac（CI 发版用）
 ```
 
 平台说明：
 
-- 各 `build:*` 的 `pre` 钩子会自动执行 `prepare:ffmpeg`，把全平台（Linux x64/arm64、Windows x64、macOS x64/arm64，约 320MB）ffmpeg 下载到 `resources/ffmpeg/`（已 git 忽略）；GitHub 慢时可用环境变量 `FFMPEG_BINARIES_URL` 指定镜像，脚本并自动回退 npmmirror；
+- 各 `build:*` 的 `pre` 钩子会自动执行 `prepare:ffmpeg && prepare:piper`，把全平台（Linux x64/arm64、Windows x64、macOS x64/arm64，约 320MB）ffmpeg 与 Piper 引擎二进制下载到 `resources/`（已 git 忽略）；GitHub 慢时可用环境变量 `FFMPEG_BINARIES_URL` 指定镜像，脚本并自动回退 npmmirror；
 - Windows ARM64 无官方 ffmpeg：arm64 包内置 x64 版 `ffmpeg.exe`，借 Win11 on ARM 的 x64 模拟运行；缺失时回退系统 PATH；
-- macOS DMG 只能在 macOS 上生成；签名/公证需在 macOS 执行；
+- macOS 仅生成 DMG（v2.0.9 起不再产出 zip）；DMG 与签名/公证需在 macOS 执行；
 - `electron-builder.yml` 中 `publish.provider` 为 GitHub；本地统一用 `--publish never` 避免误触发。
 
 ### 19.3 逐架构打包原理
@@ -825,10 +877,11 @@ npm run build:all         # linux + win + mac:zip（CI 发版用）
    git push origin v2.0.x
    ```
 
-2. `.github/workflows/release.yml` 自动：
-   - 在 Linux Runner 上 `npm ci` 并 `npm run build:all`（三平台双架构全套安装包 + blockmap + 三个 `latest*.yml`，共 17 个附件）；
+2. `.github/workflows/release.yml` 自动（拆为两个作业）：
+   - `build-linux-win`（Ubuntu）：`npm ci` 后构建 Linux + Windows 全套安装包 + blockmap + `latest.yml` / `latest-linux.yml`，发布到 GitHub Release；
+   - `build-mac`（macOS，依赖前一作业）：构建 macOS DMG，并拉取已发布的 Linux/Windows 附件一并补传（macOS 产物自 v2.0.9 起仅为 DMG，不再产 zip）；
    - 以 `softprops/action-gh-release` 发布到 GitHub Release；
-   - 若配置了 `GITCODE_TOKEN`：推送标签到 GitCode 并执行 `node scripts/publish-gitcode.mjs` 镜像附件（已存在附件自动跳过——GitCode 不支持覆盖）；
+   - 若配置了 `GITCODE_TOKEN`：推送标签到 GitCode 并执行 `node scripts/publish-gitcode.mjs` 镜像附件（含 `.dmg`；已存在附件自动跳过——GitCode 不支持覆盖）；
    - Gitee 受单附件 100MB 限制，需手动创建源码 Release 并在说明中引导到 GitHub/GitCode 下载。
 3. Actions 页面还支持对**已有标签**手动重跑以补传缺失附件。
 
@@ -837,7 +890,7 @@ npm run build:all         # linux + win + mac:zip（CI 发版用）
 ```bash
 npm run build:linux
 npm run build:win
-npm run build:mac:zip        # DMG 需在 mac 上执行 build:mac
+npm run build:mac            # DMG，须在 macOS 上执行
 
 GITCODE_TOKEN=xxx npm run release:gitcode   # 镜像到 GitCode
 ```
@@ -864,13 +917,13 @@ GITCODE_TOKEN=xxx npm run release:gitcode   # 镜像到 GitCode
 ## B. 许可证与版权
 
 - **许可证**：GNU Affero General Public License v3.0（AGPL-3.0-only）。项目链接 `edge-tts-universal`（AGPL-3.0），故整体按 AGPL 发布；内置 GPL 构建版 FFmpeg（GPL-3.0-or-later），其对应源码在 https://ffmpeg.org/download.html#get-sources。
-- **版权**：© 2026 泰州市姜堰钟毓信息科技有限公司，保留一切权利。
+- **版权**：© 2026 泰州姜堰钟毓信息科技有限公司，保留一切权利。
 - 语音合成由微软 Edge 在线语音服务提供；本项目是独立客户端，与微软不存在隶属、赞助或背书关系。
 - 应用内「帮助 → 关于」展示了完整开源软件署名清单。
 
 ---
 
-*本手册基于 v2.0.6 编写。界面文案随所选语言变化，图中文字以实际显示为准。*
+*本手册基于 v2.0.10 编写。界面文案随所选语言变化，图中文字以实际显示为准。*
 
 ---
 
@@ -878,6 +931,10 @@ GITCODE_TOKEN=xxx npm run release:gitcode   # 镜像到 GitCode
 
 | 版本 | 主要内容 |
 | --- | --- |
+| v2.0.10 | 角色上限由 4 提升至 **15（A–O）**，默认仍启用 A–D；`RoleId`/常量/textParser/编辑器高亮全覆盖；角色设置改网格布局并新增「添加角色 / 移除角色」（达 15 上限禁用并提示）；编辑器工具栏新增「更多角色」下拉插入 E–O；`activeRoleIds` 与 `roleSettings` 跨重启持久化；加载含 E–O 的配置时自动展开角色列表；i18n 新增 `roles.*`；新增 `tests/roleIds.test.ts`，单测增至 214 例 |
+| v2.0.9 | 云服务商凭据改用 Electron **`safeStorage`（系统钥匙串）加密落盘**（getSetting/setSetting 透明加解密，启用开关保持明文，不可用时回退明文，解密失败视为历史明文迁移，空串不加密）；移除误装的 `build` 依赖；**macOS 产物由 zip 改为 dmg**，发布 workflow 拆为 `build-linux-win` + `build-mac` 两作业 |
+| v2.0.8 | 新增三家云 TTS（**Google / 讯飞 iFlytek / 火山 Volcengine**），入口「设置 → 语音服务商」对话框（启用开关 + 字段 + 一键测试连接），启用后音色以 optgroup 出现在角色下拉（`google:`/`xfyun:`/`volc:` 前缀），走同一合成管线与磁盘缓存，付费 API 重试上限 3 次，仅离线模式隐藏云音色；新增**语气标签** `[happy][sad][angry][gentle][excited][calm]…[/tone]`（可嵌套，折算韵律偏移叠加在角色设置上并夹取到滑块范围，对所有引擎通用），编辑器工具栏加语气选择器 + 插入语气按钮并独立高亮；用 patch-package 修复 Edge TTS 端点迁移；Windows 安装包自签名代码签名（SHA-256 + DigiCert RFC3161 时间戳） |
+| v2.0.7 | 新增「帮助 → **诊断**」原生对话框（含版本/平台/FFmpeg·Piper 路径/eSpeak 目录/缓存占用/已下载模型，Copy 按钮，9 语言本地化）；统一 `EDGE_TTS_DEBUG=1` 开关（每段合成源 + 样本数日志）；Piper 多说话人模型自动 `--speaker 0`；离线合成走原始 PCM 直通；新增 `scripts/sync-piper-catalog.mjs`（`--dry-run`/`--check`）；模型下载加固（`.part` + Range + 镜像回退 + MD5/魔数校验 + 断点续传 UI + 删除清理）；`audioProcessor` 拆为目录；新增离线策略 E2E 用例与 vitest 用例 |
 | v2.0.6 | **离线引擎**（内置 Piper 语音合成：53 个语言族每族一模型的精选目录、镜像优先下载 + 体积校验、「设置 → 离线引擎设置」对话框；三种策略——在线优先 / 仅在线 / 仅离线，仅离线时发音人下拉切换为本地模型）；**检查更新加固**（feed 惰性解析 + TTL 缓存、以空值令牌头绕过 GitCode WAF 对 HEAD 的 401、主源失败自动换源重试、错误提示仅在手动检查时弹出）；修复离线模型下载后仍显示「未下载」的问题（双扩展名路径 bug） |
 | v2.0.5 | **字幕同步生成**（导出音频的同时生成 LRC / SRT 字幕，时间戳按 PCM 样本计数与音频样本级对齐；LRC 角色用全角【】前缀避免被当作逐字时间标签）；**更新确认弹窗**（发现新版本先弹窗三选：立即更新 / 稍后提示 / 不再提示此版本，按版本号持久化，autoDownload 关闭）；**TTS Provider 抽象层**（`tts/provider/` 接口 + 默认实现注入，为离线引擎预留扩展点）；默认导出格式改为 MP3 并统一 44.1kHz 输出；合成完整性三重校验（新增逐词文本尾部对齐判据，缓存键版本化 v3）；结尾补 1 秒静音；修复停止任务后生成按钮不恢复 |
 | v2.0.4 | **TTS 主进程模块化**（`ttsService.ts` 拆分为 `voiceCatalog` / `segmentCache` / `segmentSynthesizer` 模块，对外 API 不变）；**Playwright/Electron E2E 测试**（9 个用例：协议门槛、语言菜单、标记插入），CI 接入 Xvfb；修复 App.vue 的 IPC 订阅注册在 `await listVoices()` 之后导致语言切换广播丢失的问题；中英双语 Issue / PR 模板与行为准则；README 添加徽章与产品截图 |

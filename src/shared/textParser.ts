@@ -1,8 +1,8 @@
 import type { RoleId, Segment, ToneId } from './types'
-import { TONE_IDS } from './types'
+import { isRoleId, TONE_IDS } from './types'
 
-/** 基础标记语法：[A]/[B]/[C]/[D] 切换角色，[数字] 停顿毫秒数，[R] 蜂鸣声 */
-const MARKER_PATTERN = /(\[[ABCD]\])|(\[\d+\])|(\[R\])/
+/** 基础标记语法：[A]…[O] 切换角色，[数字] 停顿毫秒数，[R] 蜂鸣声 */
+const MARKER_PATTERN = /(\[[A-O]\])|(\[\d+\])|(\[R\])/
 
 /**
  * 语气标签：[happy] 开标签、[/happy] 闭标签（六个语气关键词）。
@@ -49,7 +49,7 @@ export function parseText(text: string): Segment[] {
       flushText()
       if (part === '[R]') {
         segments.push({ type: 'beep' })
-      } else if (part.length === 3 && 'ABCD'.includes(part[1])) {
+      } else if (part.length === 3 && isRoleId(part[1])) {
         currentRole = part[1] as RoleId
       } else {
         const openMatch = TONE_OPEN_PATTERN.exec(part)

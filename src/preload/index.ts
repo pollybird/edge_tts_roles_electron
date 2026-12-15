@@ -10,6 +10,7 @@ import type {
   StoppedPayload,
   FinishedPayload,
   GenerateRequest,
+  LoadedRoleSettings,
   PiperDownloadProgress,
   PiperListPayload,
   PreviewRequest,
@@ -55,7 +56,7 @@ const api = {
   // 角色语音配置文件
   saveRoleSettings: (settings: RoleVoiceSettings): Promise<string | null> =>
     ipcRenderer.invoke(IpcChannels.configSaveRoleSettings, settings),
-  loadRoleSettings: (): Promise<RoleVoiceSettings | null> =>
+  loadRoleSettings: (): Promise<LoadedRoleSettings | null> =>
     ipcRenderer.invoke(IpcChannels.configLoadRoleSettings),
 
   // 界面语言：订阅主进程“语言”菜单的切换广播（启动偏好通过 getSetting('locale') 读取）

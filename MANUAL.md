@@ -1,8 +1,8 @@
 # edge-tts-roles User Manual
 
-**Edge-TTS Multi-Voice Audio Generator** (v2.0.6)
+**Edge-TTS Multi-Voice Audio Generator** (v2.0.10)
 
-A desktop application that turns marker-based text scripts into multi-speaker audio. It uses Microsoft's online Edge speech synthesis service by default (an optional bundled offline engine is also available): assign a different neural voice to each speaker, switch roles freely in one script, control pauses and beeps, optionally add music, and export WAV / MP3 / OGG / FLAC files.
+A desktop application that turns marker-based text scripts into multi-speaker audio. It uses Microsoft's online Edge speech synthesis service by default (an optional bundled offline engine is also available, or you can connect cloud speech providers such as Google / iFlytek / Volcengine): assign a different neural voice to each speaker, switch roles freely in one script, control pauses and beeps, optionally add music, and export WAV / MP3 / OGG / FLAC files.
 
 > This manual addresses both **end users** and **developers**: the first half is a usage guide, the second half covers development, building and releasing.
 
@@ -53,7 +53,7 @@ A desktop application that turns marker-based text scripts into multi-speaker au
 **Edge-TTS Multi-Voice Audio Generator (edge-tts-roles)** is a local desktop app that:
 
 - Takes a **plain-text script** with lightweight markers: `[A]`, `[B]`, `[1000]`, `[R]`;
-- Lets you assign a different **neural voice** to **four roles (A–D)**, each with its own rate, volume and pitch;
+- Lets you assign a different **neural voice** to **each role (A–O; A–D enabled by default, up to 15)**, each with its own rate, volume and pitch;
 - Synthesizes each segment through Microsoft's online Edge speech service and stitches it together with pauses and beeps;
 - Optionally mixes in an **intro, outro and background music**;
 - Exports WAV (32-bit float), MP3, OGG and FLAC audio files, optionally together with LRC / SRT subtitles sample-aligned to the audio.
@@ -62,7 +62,7 @@ A desktop application that turns marker-based text scripts into multi-speaker au
 
 | Feature | Description |
 | --- | --- |
-| Four switchable roles | Each role (A–D) has its own voice, rate, volume and pitch |
+| Multiple switchable roles (up to 15) | Each role (A–O; A–D by default) has its own voice, rate, volume and pitch; roles can be added / removed dynamically |
 | Marker-based scripts | Switch voices, insert millisecond pauses and beeps without leaving the text |
 | Full voice catalog | Voices are fetched from the service, grouped by language with localized names |
 | Reliable long-form synthesis | Up to 15 automatic retries per segment, a 15-second idle watchdog and jittered backoff; a triple integrity check keeps truncated segments out of the cache |
@@ -71,10 +71,13 @@ A desktop application that turns marker-based text scripts into multi-speaker au
 | Instant preview | Audition the whole text or just the selection before exporting (extras included) |
 | Synchronized subtitles | LRC / SRT subtitles generated alongside the audio, timestamped sample-aligned; role prefixes 【A】 (LRC) / [A] (SRT); intro/outro shifts times automatically |
 | Four output formats | WAV, MP3 (44.1 kHz, default), OGG Vorbis, FLAC — all processed by a bundled ffmpeg, no system install needed |
-| Config import/export | Save the four roles' voice / rate / volume / pitch to a JSON file and reuse it |
+| Config import/export | Save the enabled roles' voice / rate / volume / pitch to a JSON file and reuse it; a config containing extra roles (E–O) auto-expands the role list when loaded |
 | 9 interface languages | English, Simplified Chinese, Traditional Chinese, French, German, Spanish, Russian, Japanese, Arabic (with RTL layout) |
 | Auto-update | Silent check after launch, or manual check anytime; a confirmation dialog appears for new versions (per-version skip supported); Simplified-Chinese systems probe GitCode first, others GitHub first (two-way fallback) |
 | Offline engine | Optional neural TTS via bundled Piper: download one curated model per language from a 53-language catalog and synthesize fully offline; three strategies — online first (default) / online only / offline only |
+| Cloud speech providers | Optionally connect Google Cloud TTS / iFlytek / Volcengine; configure credentials in **Settings → Cloud Speech Services** and test the connection with one click; enabled voices appear in the voice dropdowns (hidden in offline-only mode) (v2.0.8) |
+| Tone tags | Six tone markers `[happy]`/`[sad]`/`[angry]`/`[gentle]`/`[excited]`/`[calm]` … `[/tone]`, applied on top of the role's parameters; works with every engine and can be nested (v2.0.8) |
+| Diagnostics | **Help → Diagnostics** collects version / platform / binary paths / cache usage / downloaded models in one click, handy for reporting issues (v2.0.7) |
 
 ### 1.2 Important Notes
 
@@ -93,7 +96,7 @@ Download the installer for your platform from the official release channel:
 | Platform | Installer | Architecture |
 | --- | --- | --- |
 | Windows | `edge-tts-roles-*-setup.exe` (NSIS setup wizard) | x64 / arm64 |
-| macOS | `.dmg` (drag to Applications) or `.zip` | Intel (x64) / Apple Silicon (arm64) |
+| macOS | `.dmg` (drag to Applications) | Intel (x64) / Apple Silicon (arm64) |
 | Linux | `.AppImage` / `.deb` / `.rpm` | x86_64 / arm64 |
 
 Notes:
@@ -123,7 +126,7 @@ The window opens **maximized** by default:
 ┌──────────────────────────────────────────────────────────────┐
 │ Menu bar: File  Edit  Language  Settings  Help                │
 ├───────────────────────────────┬──────────────────────────────┤
-│                               │  Voice Settings (A/B/C/D)    │
+│                               │  Voice Settings (A–O, A–D default) │
 │        Text Editor            │  ─────────────────────────── │
 │       (toolbar & find bar)    │  Audio Extras                │
 │                               │  (Intro / Outro / BGM)       │
@@ -132,8 +135,8 @@ The window opens **maximized** by default:
 └──────────────────────────────────────────────────────────────┘
 ```
 
-- **Text Editor** (left): write and edit the script; role/pause/beep insert buttons, quick pauses, find & replace.
-- **Voice Settings** (top right): assign a voice and tune rate, volume, pitch for roles A–D.
+- **Text Editor** (left): write and edit the script; role / more roles / tone / pause / beep insert buttons, quick pauses, find & replace.
+- **Voice Settings** (top right): assign a voice and tune rate, volume, pitch for each role (A–D by default; expandable up to 15 via "Add Role").
 - **Audio Extras** (bottom right): pick local audio files for intro / outro / background music.
 - **Output panel** (bottom): choose the output path and format, trigger generation and watch progress.
 
@@ -158,7 +161,7 @@ Type or paste the script into the editor using the marker syntax:
 [C]I take over after a one-second pause. Thank you.[R]
 ```
 
-You can also use the `[A]` `[B]` `[C]` `[D]` buttons on the toolbar to insert markers at the cursor.
+You can also use the role buttons on the toolbar (`[A]`–`[D]`, or E–O from the "More Roles" dropdown) to insert markers at the cursor.
 
 ### Step 3 — Preview
 
@@ -183,9 +186,10 @@ The script is plain text; square-bracket markers control "who speaks, how long t
 
 | Marker | Meaning |
 | --- | --- |
-| `[A]` / `[B]` / `[C]` / `[D]` | Switch to role A / B / C / D from this point on |
+| `[A]` … `[O]` | Switch to role A–O from this point on (A–D enabled by default; E–O become available after clicking "Add Role" in Voice Settings). All following text belongs to that role until the next switch |
 | `[number]` | Insert a pause of that many **milliseconds**, e.g. `[1000]` = 1 second (any non-negative integer) |
 | `[R]` | Insert a beep tone (**500 ms / 1000 Hz**, with fade in/out to avoid clicks) |
+| `[happy]` / `[sad]` / `[angry]` / `[gentle]` / `[excited]` / `[calm]` … `[/tone]` | Read the enclosed text with the given tone, folded into rate / volume / pitch offsets applied on top of the current role's parameters; close with `[/tone]` (otherwise it continues to the next tone tag or end of text); nestable (inner wins); applies to every engine |
 
 Rules and examples:
 
@@ -205,16 +209,17 @@ Parsing behavior:
 - Unknown markers such as `[X]` are **not parsed** and are read **as plain text** by the current role;
 - Consecutive markers with no text between them do not create empty speech segments;
 - Numbers inside markers are milliseconds; malformed constructs (e.g. `[abc]`, `[]`) are treated as plain text;
-- Every role used in the script **must have a voice assigned**, otherwise generation stops with "Role X has no voice selected".
+- Every role used in the script **must have a voice assigned**, otherwise generation stops with "Role X has no voice selected";
+- Tone tags apply from their opening tag until `[/tone]`, a new opening tag, or the end of the text; the tone offsets are added to the role's parameters and clamped to the slider range.
 
 ---
 
 ## 5. Role Voice Settings
 
-### 5.1 The Four Roles & Voices
+### 5.1 Roles & Voices (A–O, A–D by default)
 
-- The roles are identified as A, B, C, D (shown as "Role A" … "Role D" in English UI).
-- Each role's dropdown lists the full Edge TTS catalog, grouped by language.
+- Roles are identified as A–O (15 in total; shown as "Role A" … "Role O" in the English UI). A–D are enabled by default; click "Add Role" to enable E, F, … up to 15 (the button is disabled with a hint once the cap is reached), and "Remove Role" to remove an added role (the default A–D cannot be removed). The enabled role set and per-role settings persist across restarts.
+- Each role's dropdown lists all available voices, grouped by language: Edge online voices by default; once the offline engine or a cloud speech provider is enabled, those voices appear in their own groups (cloud voices are hidden in offline-only mode).
 - Voices are shown as "Name - Language (Region) - Gender"; hovering an option reveals the internal short name (e.g. `en-US-AriaNeural`).
 
 ### 5.2 Voice Parameters
@@ -229,7 +234,7 @@ The current value is shown next to each slider. Start from 0 and adjust gently t
 
 ### 5.3 Config Import / Export
 
-Save all four roles' settings as a JSON file and reuse them across scripts:
+Save the currently enabled roles' settings as a JSON file and reuse them across scripts:
 
 - **Save Config**: `Ctrl/Cmd + Shift + S` (or the "Save Config" button on the right panel).
 - **Load Config**: `Ctrl/Cmd + Shift + O` (or the "Load Config" button).
@@ -245,10 +250,13 @@ The exported file looks like this:
     "A": { "voice": "en-US-AriaNeural", "rate": 0, "volume": 0, "pitch": 0 },
     "B": { "voice": "en-US-GuyNeural", "rate": 5, "volume": -10, "pitch": 2 },
     "C": { "voice": "", "rate": 0, "volume": 0, "pitch": 0 },
-    "D": { "voice": "", "rate": 0, "volume": 0, "pitch": 0 }
+    "D": { "voice": "", "rate": 0, "volume": 0, "pitch": 0 },
+    "E": { "voice": "en-US-JennyNeural", "rate": 0, "volume": 0, "pitch": 0 }
   }
 }
 ```
+
+> The exported file contains only the keys of the **currently enabled** roles (A–D by default). If extra roles (E–O) are present, loading the config automatically expands the UI to those roles — no need to add them one by one.
 
 Validation rules when loading:
 
@@ -283,6 +291,20 @@ Notes:
 - Downloaded models are stored in the app data folder under `piper-voices/`;
 - If no model is downloaded yet, an offline-only voice dropdown shows a hint pointing to this dialog.
 
+### 5.5 Cloud Speech Services (Google / iFlytek / Volcengine)
+
+Besides the online Edge voices and the bundled Piper offline engine, the app supports connecting three cloud TTS providers as optional voice sources: **Google Cloud Text-to-Speech**, **iFlytek**, and **Volcengine**.
+
+Open the dialog from the menu bar: **Settings → Cloud Speech Services...**. In the dialog:
+
+- Toggle the **Enable** switch for the provider you want;
+- Fill in the required fields (e.g. API Key / app credentials — fields differ per provider);
+- Click **Test Connection** to verify the credentials in one click.
+
+Once enabled and configured, the provider's voices appear in their own group in each role's voice dropdown (voice ids are prefixed `google:` / `xfyun:` / `volc:`), sharing the same segment-synthesis pipeline and disk cache as Edge / Piper voices; paid-API failures are retried up to 3 times. Cloud voices are hidden when the offline strategy is set to "Offline only".
+
+Security note: credentials are encrypted at rest via Electron `safeStorage` (the OS keychain) before being written to disk; when `safeStorage` is unavailable it falls back to plaintext, and a failed decrypt is treated as a historical-plaintext migration. The enable switches themselves are kept as plaintext booleans.
+
 ---
 
 ## 6. The Text Editor
@@ -291,7 +313,8 @@ Notes:
 
 | Area | Button / control | Purpose |
 | --- | --- | --- |
-| Roles | `[A]` `[B]` `[C]` `[D]` | Insert the corresponding role marker at the cursor |
+| Roles | `[A]` `[B]` `[C]` `[D]` + "More Roles" dropdown | Insert the corresponding role marker at the cursor (dropdown offers E–O) |
+| Tone | Tone picker + "Insert tone" | Insert `[tone]…[/tone]`: wraps the selection if any, otherwise inserts an empty pair with the cursor in the middle |
 | Pause | "Insert Pause" + a ms input | Insert `[value]` using the number box (default 1000 ms, 10–10000) |
 | Quick pause | ⏱ 0.5s / 1s / 2s / 3s / 5s | One-click insertion of a pause of that length |
 | Beep | "Insert Beep [R]" | Insert `[R]` at the cursor |
@@ -304,7 +327,8 @@ All inserts happen **at the cursor position** and keep the focus in the editor f
 
 Markers are highlighted live while you type:
 
-- Role markers `[A]`–`[D]`: role color;
+- Role markers `[A]`–`[O]`: role color;
+- Tone tags `[happy]`…`[/tone]`: tone color;
 - Pause `[number]`: pause color;
 - Beep `[R]`: beep color.
 
@@ -544,6 +568,18 @@ Subtitle timestamps are sample-aligned to the audio at generation time (verified
 
 Also note the LRC role prefix uses full-width 【A】 instead of `<A>`, because angle brackets are parsed as per-word timestamps by some players, which drops the whole line.
 
+**Q12: How do I use a 5th (or more) role?**
+
+A–D are enabled by default. Click "Add Role" in the Voice Settings panel to enable E, F, … up to 15 roles (A–O); the button is disabled with a hint once the cap is reached. Click "Remove Role" to remove an added role (the default A–D cannot be removed). New roles show up in the editor toolbar ("More Roles" dropdown) and in the marker syntax; their settings and the enabled set persist across restarts. Loading a config that contains E–O also auto-expands to those roles.
+
+**Q13: Are my cloud-provider credentials secure?**
+
+Credentials entered in Settings → Cloud Speech Services are encrypted at rest via Electron `safeStorage` (the OS keychain) before being written to disk — they never appear in plaintext in config files; only the enable switches are kept as plaintext booleans. When `safeStorage` is unsupported it falls back to plaintext, and a failed decrypt is treated as a historical-plaintext migration.
+
+**Q14: How do tone tags work?**
+
+Mark a span of text with `[happy]`, `[sad]`, `[angry]`, `[gentle]`, `[excited]`, or `[calm]`, and close it with `[/tone]` (without a close tag it continues to the next tone tag or end of text). The tone is folded into rate / volume / pitch offsets applied on top of the current role's parameters, and works with every engine (Edge / Piper / cloud providers). You can also use the tone picker + "Insert tone" button in the editor toolbar.
+
 ---
 
 ## 14. Troubleshooting
@@ -557,6 +593,8 @@ Also note the LRC role prefix uses full-width 【A】 instead of `<A>`, because 
 | Cached audio seems stale | Settings changed → cache key changed | Expected behavior; no cleanup needed, LRU prunes automatically |
 | Lyrics/subtitles out of sync with audio | The player cached an old subtitle file, or its lyrics engine is buggy | Fully quit and reopen the player; or cross-check with a standard player (NetEase Cloud Music, VLC, etc.) |
 | Menus switch back to the system language | Locale preference reset / first launch | Re-pick it in the Language menu; the choice persists |
+| Cloud voices don't show / "credentials not configured" | Not enabled in Settings → Cloud Speech Services, or credentials failed the connection test; or you're in "Offline only" mode | Enable the provider, verify credentials and click Test Connection; make sure the offline strategy is not "Offline only" |
+| Need environment info to report an issue | — | Open Help → Diagnostics to copy version / platform / binary paths / cache / model list in one click |
 
 ---
 
@@ -569,48 +607,55 @@ edge_tts_roles_electron/
 ├── src/
 │   ├── main/                 Electron main process
 │   │   ├── index.ts          App lifecycle, main window, startup init
-│   │   ├── ipc.ts            IPC handlers: dialogs, config import/export, agreement quit
+│   │   ├── ipc.ts            IPC handlers: dialogs, config import/export, cloud voices/credential tests, diagnostics, agreement quit
 │   │   ├── ttsService.ts     Synthesis pipeline: parse → synthesize → subtitles → mix → encode
 │   │   ├── tts/              TTS submodules
-│   │   │   ├── provider/             TTS provider abstraction (TTSProvider interface +
-│   │   │   │                         default edgeTtsProvider implementation, swappable offline engines)
-│   │   │   ├── voiceCatalog.ts       Voice list caching
+│   │   │   ├── provider/             TTS provider abstraction (interface + edgeTtsProvider / piperProvider)
+│   │   │   ├── cloud/                Cloud TTS providers (google / xfyun / volc providers + catalogs + proxy)
+│   │   │   ├── piper/                Piper offline engine (catalog / locate / model management)
+│   │   │   ├── voiceCatalog.ts       Voice list caching (aggregates Edge + cloud + Piper)
 │   │   │   ├── segmentCache.ts       Segment PCM disk cache (resume/LRU, versioned keys v3)
 │   │   │   └── segmentSynthesizer.ts Per-segment streaming synthesis, retries, watchdog, integrity checks
 │   │   ├── subtitles.ts      Subtitle generation (LRC/SRT, aligned by PCM sample counting)
-│   │   ├── audioProcessor.ts PCM math + ffmpeg decode/encode (24 kHz stereo f32)
+│   │   ├── audioProcessor/   PCM math + ffmpeg decode/encode (index/types/pcmOps/ffmpegOps)
+│   │   ├── diagnostics.ts    Help → Diagnostics data collection (version/platform/binaries/cache/models)
+│   │   ├── debug.ts          Unified EDGE_TTS_DEBUG switch (synthesis source + sample count logging)
 │   │   ├── ffmpegResolver.ts Runtime ffmpeg path resolution (packaged/dev/PATH)
 │   │   ├── updater.ts        electron-updater glue: event forwarding, silent/manual checks, prompt gating
 │   │   ├── updatePrompt.ts   "Skip this version" decision (pure function, unit-testable)
 │   │   ├── updateFeed.ts     Feed probing (pure logic, mockable for unit tests)
-│   │   ├── menu.ts           Localized application menu (File/Edit/Language/Help)
-│   │   └── settings.ts       Typed electron-store settings (roles, output, locale, agreement, skipped version)
+│   │   ├── menu.ts           Localized application menu (File/Edit/Language/Settings/Help)
+│   │   └── settings.ts       Typed electron-store settings (role settings, active roles, cloud credentials, output, locale, agreement, skipped version, etc.)
 │   ├── preload/
 │   │   └── index.ts          contextBridge API exposed as window.api
 │   ├── renderer/             Vue 3 renderer
 │   │   ├── index.html
 │   │   └── src/
 │   │       ├── main.ts       Bootstrap: apply persisted locale, then mount
-│   │       ├── App.vue       Root component: state, agreement gate, update events
+│   │       ├── App.vue       Root component: state, agreement gate, update events, role add/remove & persistence
 │   │       ├── components/   TextEditor, RoleSettings, AudioExtrasPanel,
 │   │       │                 OutputPanel, PreviewDialog, AgreementDialog,
-│   │       │                 UpdateDialog
+│   │       │                 CloudProvidersDialog, OfflineEngineDialog, UpdateDialog
 │   │       └── composables/  useI18n (reactive locale + RTL)
 │   └── shared/               Shared by main and renderer (no Electron deps)
 │       ├── types.ts          Request/response types and RendererApi contract
 │       ├── ipc.ts            IPC channel names (single source of truth)
-│       ├── textParser.ts     Marker parser
+│       ├── textParser.ts     Marker parser (roles A–O + tone tags)
 │       ├── voiceGroups.ts    Voice grouping/sorting
 │       ├── voiceDisplay.ts   Localized voice display names
-│       └── i18n/             i18n core + 9 locale packs
-├── tests/                    vitest unit tests
+│       └── i18n/             i18n core (index/buildLocaleNames/types) + 9 locale packs
+├── tests/                    vitest unit tests (17 files / 214 cases)
+├── e2e/                      Playwright + Electron UI automation (4 specs / 14 cases)
+├── patches/                  patch-package patches (edge-tts-universal endpoint fix)
 ├── scripts/
 │   ├── download-ffmpeg-binaries.mjs   Download cross-platform ffmpeg
+│   ├── download-piper-binaries.mjs    Download cross-platform Piper engine binaries
+│   ├── sync-piper-catalog.mjs         Sync Piper model catalog from the official source (--dry-run / --check)
 │   ├── package-dist.mjs               Per-arch packaging (extraResources workaround)
 │   └── publish-gitcode.mjs            Mirror assets to GitCode Release
 ├── .github/workflows/
-│   ├── ci.yml                typecheck / lint / test
-│   └── release.yml           v* tag triggers three-platform release
+│   ├── ci.yml                typecheck / lint / test / e2e
+│   └── release.yml           v* tag triggers three-platform release (build-linux-win + build-mac jobs)
 ├── electron-builder.yml      Packaging config
 ├── electron.vite.config.ts   electron-vite config
 └── package.json
@@ -622,7 +667,9 @@ edge_tts_roles_electron/
 | --- | --- |
 | Framework | Electron 39, electron-vite 5 |
 | Renderer | Vue 3.5 (Composition API + `<script setup>`), TypeScript 5.9 |
-| Synthesis | `edge-tts-universal` (Microsoft Edge online TTS client, AGPL-3.0) |
+| Synthesis | `edge-tts-universal` (Edge online), Piper (offline), Google / iFlytek / Volcengine (cloud TTS, optional) |
+| Credential encryption | Electron `safeStorage` (OS keychain) encrypts cloud-provider credentials at rest |
+| Dependency patching | `patch-package` (postinstall applies `patches/`, fixes the edge-tts endpoint) |
 | Audio | `ffmpeg-static` (bundled ffmpeg binary) |
 | Persistence | `electron-store` |
 | Updates | `electron-updater` |
@@ -664,7 +711,7 @@ npm run build        # typecheck + electron-vite build (output in out/)
 
 ### 18.1 Unit Tests (vitest)
 
-Tests use **vitest** 4.x with the config in `vitest.config.mts` (Node environment, pure-logic `tests/` only). Currently **8 test files, 105 tests**, all passing:
+Tests use **vitest** 4.x with the config in `vitest.config.mts` (Node environment, pure-logic `tests/` only). Currently **17 test files, 214 tests**, all passing:
 
 ```bash
 npm test
@@ -674,12 +721,17 @@ Coverage:
 
 | Module | What is covered |
 | --- | --- |
-| `textParser` | Marker parsing, role switching, pauses, beeps, edge cases (`[X]` kept as text, empty input, consecutive markers) |
+| `textParser` | Marker parsing, role switching (A–O), tone tags, pauses, beeps, edge cases (`[X]` kept as text, empty input, consecutive markers) |
+| `roleIds` | Role constants A–O, default-enabled set (A–D), max count (15) and add/remove boundaries |
+| `applyTone` | Six tones → rate/volume/pitch offset folding, superposition & clamping, nesting precedence |
 | `voiceGroups` | Language-first grouping/sorting, same-language merge, stable order |
 | `voiceDisplay` | Person/region/gender formatting and fallbacks |
 | `audioProcessor` | Silence, beep with fades, PCM concat, loop-to-length, mixing hard-clip, gain scaling |
 | `subtitles` | LRC / SRT formatting, timestamp format and rollover, role prefixes (【A】 / [A]), line folding, empty-input edges |
 | `tts/segmentCache` + `tts/segmentSynthesizer` | Segment cache key stability (incl. version prefix), backoff table ±20% jitter, stop interruption, inter-segment cooldown state machine, word-boundary spoken-tail alignment check |
+| `tts/piper/*` (piperModels / piperProvider / piperStrategy) | Model catalog validation, multi-speaker default speaker, offline-strategy source selection |
+| `tts/cloud/*` (googleProvider / xfyunProvider / volcProvider / proxy) | Request construction, catalog parsing, proxying and retries for the three cloud providers |
+| `ttsService` | Synthesis pipeline orchestration and segment scheduling |
 | `updatePrompt` | Per-version persistence semantics of "skip this version"; manual checks ignoring the skip preference |
 | `updateFeed` | Simplified-Chinese locale → GitCode-first source order, GitHub-first elsewhere, two-way fallback (incl. HTML-page detection), dual-source failure, platform → latest*.yml mapping |
 
@@ -687,7 +739,7 @@ Design rule: core business logic is extracted into **Electron-free pure function
 
 ### 18.2 UI Automated Tests (Playwright + Electron)
 
-The **@playwright/test** `_electron` driver launches the `electron-vite build` output in `out/` directly — no browser download required. Config: `playwright.config.ts`; specs: `e2e/`; currently 9 tests:
+The **@playwright/test** `_electron` driver launches the `electron-vite build` output in `out/` directly — no browser download required. Config: `playwright.config.ts`; specs: `e2e/`; currently **4 spec files, 14 tests**:
 
 ```bash
 npm run test:e2e
@@ -699,7 +751,8 @@ Coverage:
 | --- | --- |
 | `e2e/agreement.spec.ts` | First-run agreement dialog shown; ESC / mask click cannot bypass it; decline quits the app; relaunch re-prompts unless "do not show again" is checked (then the main UI opens directly) |
 | `e2e/language.spec.ts` | Native Language menu switching (clicked programmatically via the main-process Menu API), live UI text switch, preference restored after relaunch |
-| `e2e/editor-markers.spec.ts` | Inserting role tags `[A]`–`[D]`, custom millisecond pauses, beep `[R]`, quick pauses, and mixing tags with typed text |
+| `e2e/editor-markers.spec.ts` | Inserting role tags `[A]`–`[O]` (incl. "More Roles"), tone-tag insertion, custom millisecond pauses, beep `[R]`, quick pauses, and mixing tags with typed text |
+| `e2e/offline-strategy.spec.ts` | Voice dropdown and synthesis behavior switching across the three offline strategies (online first / online only / offline only) |
 
 Implementation notes:
 
@@ -724,16 +777,15 @@ npm run build:unpack      # unpacked app into dist/ (fast local test)
 ```bash
 npm run build:linux       # AppImage + deb + rpm (x64 + arm64)
 npm run build:win         # NSIS installers (x64 + arm64; Wine used on Linux)
-npm run build:mac         # DMG + ZIP (must run on macOS)
-npm run build:mac:zip     # ZIP only (produces on Linux/Windows too)
-npm run build:all         # linux + win + mac:zip (used by CI releases)
+npm run build:mac         # DMG (must run on macOS; no longer produces a zip)
+npm run build:all         # linux + win + mac (used by CI releases)
 ```
 
 Platform notes:
 
-- Every `build:*` has a `pre` hook that runs `prepare:ffmpeg`, downloading all target-platform ffmpeg binaries (Linux x64/arm64, Windows x64, macOS x64/arm64, ~320 MB total) into `resources/ffmpeg/` (git-ignored); set `FFMPEG_BINARIES_URL` to use a mirror when GitHub is slow (the script also falls back to npmmirror automatically);
+- Every `build:*` has a `pre` hook that runs `prepare:ffmpeg && prepare:piper`, downloading all target-platform ffmpeg binaries (Linux x64/arm64, Windows x64, macOS x64/arm64, ~320 MB total) and the Piper engine binaries into `resources/` (git-ignored); set `FFMPEG_BINARIES_URL` to use a mirror when GitHub is slow (the script also falls back to npmmirror automatically);
 - Windows on ARM has no official ffmpeg: the arm64 package ships the x64 `ffmpeg.exe` (runs via Windows 11 on ARM's x64 emulation); if missing, the app falls back to a system `ffmpeg` on PATH;
-- DMG creation requires macOS; signing/notarization must run on macOS;
+- macOS produces DMG only (no zip since v2.0.9); DMG creation and signing/notarization must run on macOS;
 - `electron-builder.yml` sets `publish.provider` to GitHub; local builds always use `--publish never` to avoid accidental uploads.
 
 ### 19.3 Why a Per-Arch Script?
@@ -824,10 +876,11 @@ UI strings live in `src/shared/i18n/locales/<locale>.ts`, a typed object:
    git push origin v2.0.x
    ```
 
-2. `.github/workflows/release.yml` then:
-   - On a Linux runner: `npm ci` and `npm run build:all` (full three-platform, dual-architecture set: installers, blockmaps and three `latest*.yml`, 17 artifacts in total);
+2. `.github/workflows/release.yml` then (split into two jobs):
+   - `build-linux-win` (Ubuntu): `npm ci`, then builds the full Linux + Windows installer set + blockmaps + `latest.yml` / `latest-linux.yml`, and publishes to GitHub Release;
+   - `build-mac` (macOS, depends on the previous job): builds the macOS DMG and backfills the already-published Linux/Windows assets alongside it (macOS artifacts are DMG-only since v2.0.9, no zip);
    - Publishes to GitHub Release via `softprops/action-gh-release`;
-   - If `GITCODE_TOKEN` is configured: pushes the tag to GitCode and runs `node scripts/publish-gitcode.mjs` to mirror assets (existing assets are skipped — GitCode does not support overwrite);
+   - If `GITCODE_TOKEN` is configured: pushes the tag to GitCode and runs `node scripts/publish-gitcode.mjs` to mirror assets (including `.dmg`; existing assets are skipped — GitCode does not support overwrite);
    - Gitee (per-file 100 MB limit) must be released manually with a source archive that points to GitHub/GitCode for downloads.
 3. The Actions UI also supports re-running the workflow against an **existing tag** to backfill missing assets.
 
@@ -836,7 +889,7 @@ UI strings live in `src/shared/i18n/locales/<locale>.ts`, a typed object:
 ```bash
 npm run build:linux
 npm run build:win
-npm run build:mac:zip        # build:mac (DMG) must run on macOS
+npm run build:mac            # DMG, must run on macOS
 
 GITCODE_TOKEN=xxx npm run release:gitcode   # mirror to GitCode
 ```
@@ -873,6 +926,10 @@ Each release prepends a section to `UPGRADE.md` / `UPGRADE_CN.md` (categorized: 
 
 | Version | Highlights |
 | --- | --- |
+| v2.0.10 | Role cap raised from 4 to **15 (A–O)**, A–D still enabled by default; `RoleId`/constants/textParser/editor highlighting all cover A–O; Role Settings switched to a grid layout with "Add Role / Remove Role" buttons (disabled with a hint at the 15 cap); editor toolbar gains a "More Roles" dropdown to insert E–O; `activeRoleIds` and `roleSettings` persist across restarts; loading a config with E–O auto-expands the role list; i18n gains `roles.*`; new `tests/roleIds.test.ts`, unit tests up to 214 |
+| v2.0.9 | Cloud-provider credentials are now encrypted at rest via Electron **`safeStorage` (OS keychain)** (transparent encrypt/decrypt in getSetting/setSetting; enable switches stay plaintext; falls back to plaintext when unavailable; a failed decrypt is treated as a historical-plaintext migration; empty strings are not encrypted); removed the accidentally-installed `build` dependency; **macOS artifacts changed from zip to dmg**, release workflow split into `build-linux-win` + `build-mac` jobs |
+| v2.0.8 | Added three cloud TTS providers (**Google / iFlytek / Volcengine**), configured via the **Settings → Cloud Speech Services** dialog (enable switch + fields + one-click connection test); enabled voices appear in role dropdowns as an optgroup (`google:`/`xfyun:`/`volc:` prefixes), sharing the synthesis pipeline and disk cache, paid-API failures retried up to 3 times, cloud voices hidden in offline-only mode; added **tone tags** `[happy][sad][angry][gentle][excited][calm]…[/tone]` (nestable, folded into prosody offsets applied on top of role settings and clamped to the slider range, works with every engine); editor toolbar gains a tone picker + insert-tone button with dedicated highlighting; Edge TTS endpoint migration fixed via patch-package; Windows installer self-signed code signing (SHA-256 + DigiCert RFC3161 timestamp) |
+| v2.0.7 | New **Help → Diagnostics** native dialog (version/platform/FFmpeg·Piper paths/eSpeak dir/cache usage/downloaded models, Copy button, localized in 9 languages); unified `EDGE_TTS_DEBUG=1` switch (per-segment synthesis source + sample count logging); Piper multi-speaker models default to `--speaker 0`; offline synthesis passes raw PCM straight through; new `scripts/sync-piper-catalog.mjs` (`--dry-run`/`--check`); hardened model downloads (`.part` + Range + mirror fallback + MD5/magic-number validation + resumable UI + cleanup on delete); `audioProcessor` split into a directory; new offline-strategy E2E specs and vitest cases |
 | v2.0.6 | **Offline engine** (bundled Piper TTS: curated one-model-per-language catalog covering 53 language families, mirror-first downloads with size validation, **Settings → Offline Engine** dialog; three strategies — online first / online only / offline only, with offline-only voice dropdowns switching to local models); **check-update hardening** (lazy feed resolution with TTL cache, GitCode WAF HEAD-401 workaround via an empty token header, automatic fallback to the other source on failure, error prompt only for manual checks); fixed downloaded offline models still showing "not downloaded" (double-extension path bug) |
 | v2.0.5 | **Synchronized subtitles** (LRC / SRT subtitles generated alongside the audio, timestamps sample-aligned via PCM sample counting; LRC role prefixes use full-width 【】 so they are never mistaken for word-by-word time tags); **update confirmation dialog** (a newly found version pops a three-way dialog: Update Now / Remind Later / Skip This Version, persisted per version, `autoDownload` disabled); **TTS provider abstraction** (`tts/provider/` interface + default implementation injected, an extension point reserved for offline engines); default export format changed to MP3 with uniform 44.1 kHz output; triple synthesis integrity check (adds the word-boundary spoken-tail alignment criterion, cache keys versioned to v3); 1 second of trailing silence appended; fixed the Generate button not restoring after stopping a task |
 | v2.0.4 | **TTS main-process modularization** (`ttsService.ts` split into `voiceCatalog` / `segmentCache` / `segmentSynthesizer` modules, public API unchanged); **Playwright/Electron E2E tests** (9 cases: agreement gate, language menu, marker insertion) with Xvfb in CI; fixed App.vue IPC subscriptions being registered after `await listVoices()` (language-switch broadcast could be lost); bilingual Issue / PR templates and Code of Conduct; README badges + product screenshot |
@@ -885,4 +942,4 @@ Full changelogs live in `UPGRADE.md` / `UPGRADE_CN.md` at the repository root.
 
 ---
 
-*This manual is written against v2.0.6. On-screen labels follow the selected language; wording may differ from the screenshots described here.*
+*This manual is written against v2.0.10. On-screen labels follow the selected language; wording may differ from the screenshots described here.*
