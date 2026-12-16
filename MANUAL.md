@@ -98,7 +98,7 @@ Download the installer for your platform from the official release channel:
 
 | Platform | Installer | Architecture |
 | --- | --- | --- |
-| Windows | `edge-tts-roles-*-setup.exe` (NSIS setup wizard) | x64 / arm64 |
+| Windows | `tts_multivoice_audio_generator-*-setup.exe` (NSIS setup wizard) | x64 / arm64 |
 | macOS | `.dmg` (drag to Applications) | Intel (x64) / Apple Silicon (arm64) |
 | Linux | `.AppImage` / `.deb` / `.rpm` | x86_64 / arm64 |
 
@@ -106,7 +106,7 @@ Notes:
 
 - **Windows**: the NSIS installer is an assisted (non-one-click) installer. It shows the complete **GNU AGPL v3 license** page, lets you choose the installation directory, and creates desktop and Start Menu shortcuts by default.
 - **macOS**: if Gatekeeper flags the app as "unidentified developer", allow it in **System Settings → Privacy & Security** (required when the app is not notarized).
-- **Linux AppImage**: after downloading, run `chmod +x edge-tts-roles-*.AppImage` and double-click to launch.
+- **Linux AppImage**: after downloading, run `chmod +x tts_multivoice_audio_generator-*.AppImage` and double-click to launch.
 
 ### 2.2 First Launch: User Agreement
 

@@ -15,8 +15,8 @@
 
 ## 项目更名
 
-- 仓库与界面显示名由 **Edge-TTS 多角色音频生成器**（仓库 `edge_tts_roles_electron`）更名为 **TTS 多角色音频生成器**（仓库 `tts_multivoice_audio_generator`），以反映其支持多种语音引擎（Edge、Azure、Piper、Google / 讯飞 / 火山）。默认引擎仍是微软 Edge TTS，仅项目与界面显示名变更。
-- 内部标识（npm 包名与安装包文件名 `edge-tts-roles`、appId 等）保持不变，已安装用户的自动更新不受影响，**无需重装**；GitHub 旧地址会自动重定向。
+- 仓库与界面显示名由 **Edge-TTS 多角色音频生成器**（仓库 `edge_tts_roles_electron`）更名为 **TTS 多角色音频生成器**（仓库 `tts_multivoice_audio_generator`），以反映其支持多种语音引擎（Edge、Azure、Piper、Google / 讯飞 / 火山）。默认引擎仍是微软 Edge TTS；项目 / 界面显示名与安装包文件名变更，内部标识保持不变。
+- 下载包文件名已更名为 **`tts_multivoice_audio_generator`**（原 `edge-tts-roles`）；npm 包名（`edge-tts-roles`）与 appId 等内部标识保持不变，已安装用户的自动更新不受影响，**无需重装**；GitHub 旧地址会自动重定向。
 
 ---
 

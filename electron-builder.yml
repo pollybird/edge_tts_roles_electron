@@ -55,7 +55,7 @@ nsis:
   createDesktopShortcut: true
   createStartMenuShortcut: true
   license: LICENSE # GNU AGPL v3 全文（安装向导许可页）
-  artifactName: ${name}-${version}-${arch}-setup.${ext}
+  artifactName: tts_multivoice_audio_generator-${version}-${arch}-setup.${ext}
   shortcutName: ${productName}
   uninstallDisplayName: ${productName}
 mac:
@@ -66,7 +66,7 @@ mac:
       arch:
         - x64
         - arm64
-  artifactName: ${name}-${version}-${arch}.${ext}
+  artifactName: tts_multivoice_audio_generator-${version}-${arch}.${ext}
   extendInfo:
     - NSCameraUsageDescription: Application requests access to device's camera.
     - NSMicrophoneUsageDescription: Application requests access to the device's microphone.
@@ -93,7 +93,7 @@ linux:
       arch:
         - x64
         - arm64
-  artifactName: ${name}-${version}-${arch}.${ext}
+  artifactName: tts_multivoice_audio_generator-${version}-${arch}.${ext}
 npmRebuild: false
 # 自动更新：GitHub Releases 为主源；运行时若 GitHub 不可达则回退到 GitCode 托管的 latest*.yml
 publish:

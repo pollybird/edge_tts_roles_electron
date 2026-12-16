@@ -98,7 +98,7 @@
 
 | 平台 | 安装包 | 架构 |
 | --- | --- | --- |
-| Windows | `edge-tts-roles-*-setup.exe`（NSIS 安装向导） | x64 / arm64 |
+| Windows | `tts_multivoice_audio_generator-*-setup.exe`（NSIS 安装向导） | x64 / arm64 |
 | macOS | `.dmg`（拖入「应用程序」） | Intel (x64) / Apple Silicon (arm64) |
 | Linux | `.AppImage` / `.deb` / `.rpm` | x86_64 / arm64 |
 
@@ -106,7 +106,7 @@
 
 - **Windows**：NSIS 为自动辅助式安装向导，会展示完整的 **GNU AGPL v3 许可协议**页面，可自由选择安装目录，并默认创建桌面与开始菜单快捷方式。
 - **macOS**：若提示「无法验证开发者」或「来自身份不明的开发者」，请在「系统设置 → 隐私与安全性」中允许运行（开发者未进行 Apple 公证时需要）。
-- **Linux AppImage**：下载后先执行 `chmod +x edge-tts-roles-*.AppImage`，再双击运行。
+- **Linux AppImage**：下载后先执行 `chmod +x tts_multivoice_audio_generator-*.AppImage`，再双击运行。
 
 ### 2.2 首次启动：用户协议
 

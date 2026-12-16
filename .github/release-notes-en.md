@@ -15,8 +15,8 @@
 
 ## Project Renamed
 
-- The repository and UI display name changed from **Edge-TTS Multi-Voice Audio Generator** (repo `edge_tts_roles_electron`) to **TTS Multi-Voice Audio Generator** (repo `tts_multivoice_audio_generator`) to reflect that it supports multiple speech engines — Edge, Azure, the offline Piper engine, and cloud providers Google / iFlytek / Volcengine. The default engine is still Microsoft Edge TTS; only the project and UI display names changed.
-- Internal identifiers (npm package name and installer file name `edge-tts-roles`, appId, etc.) are unchanged, so installed copies keep auto-updating — **no reinstall required**; old GitHub URLs redirect automatically.
+- The repository and UI display name changed from **Edge-TTS Multi-Voice Audio Generator** (repo `edge_tts_roles_electron`) to **TTS Multi-Voice Audio Generator** (repo `tts_multivoice_audio_generator`) to reflect that it supports multiple speech engines — Edge, Azure, the offline Piper engine, and cloud providers Google / iFlytek / Volcengine. The default engine is still Microsoft Edge TTS; the project / UI display names and the installer file names changed, while internal identifiers stay the same.
+- Installer / artifact file names are now **`tts_multivoice_audio_generator`** (previously `edge-tts-roles`). Internal identifiers such as the npm package name (`edge-tts-roles`) and the appId remain unchanged, so installed copies keep auto-updating — **no reinstall required**; old GitHub URLs redirect automatically.
 
 ---
 
