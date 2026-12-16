@@ -2,6 +2,7 @@ import { safeStorage } from 'electron'
 import Store from 'electron-store'
 import type {
   AudioFormat,
+  AzureSettings,
   CloudProvidersSettings,
   CloudProxySettings,
   PiperFallback,
@@ -13,6 +14,7 @@ import {
   DEFAULT_ROLE_IDS,
   isRoleId,
   createDefaultCloudProviders,
+  createDefaultAzureSettings,
   DEFAULT_CLOUD_PROXY
 } from '../shared/types'
 
@@ -35,6 +37,8 @@ export interface SettingsSchema {
   /** 云服务商凭据（Google/讯飞/火山引擎；敏感字段经 safeStorage 加密后落盘） */
   cloudProviders: CloudProvidersSettings
   cloudProxy: CloudProxySettings
+  /** Azure 语音服务凭据（启用后替换默认 Edge 在线引擎与发音人列表；subscriptionKey 加密落盘） */
+  azure: AzureSettings
 }
 
 const defaultRoleSettings = (): RoleVoiceSettings =>
@@ -54,7 +58,8 @@ const store = new Store<SettingsSchema>({
     updateSkippedVersion: '',
     piperFallback: 'fallback',
     cloudProviders: createDefaultCloudProviders(),
-    cloudProxy: DEFAULT_CLOUD_PROXY
+    cloudProxy: DEFAULT_CLOUD_PROXY,
+    azure: createDefaultAzureSettings()
   }
 })
 
@@ -126,6 +131,14 @@ function decryptCloudProviders(cp: CloudProvidersSettings): CloudProvidersSettin
   }
 }
 
+function encryptAzureSettings(a: AzureSettings): AzureSettings {
+  return { ...a, subscriptionKey: encryptSecret(a.subscriptionKey) }
+}
+
+function decryptAzureSettings(a: AzureSettings): AzureSettings {
+  return { ...a, subscriptionKey: decryptSecret(a.subscriptionKey) }
+}
+
 /**
  * 规范化角色设置：保证返回值含全部 15 个角色键（兼容旧版本只存了 A–D 的存量数据）。
  * 缺失角色补默认值，不丢弃已有配置。
@@ -168,6 +181,12 @@ export function getSetting<K extends keyof SettingsSchema>(key: K): SettingsSche
   if (key === 'cloudProviders') {
     return decryptCloudProviders(value as CloudProvidersSettings) as SettingsSchema[K]
   }
+  if (key === 'azure') {
+    // 合并默认值，兼容存量配置里缺失字段 / 部分写入的损坏数据，再解密密钥
+    const base = createDefaultAzureSettings()
+    const saved = (value ?? {}) as Partial<AzureSettings>
+    return decryptAzureSettings({ ...base, ...saved }) as SettingsSchema[K]
+  }
   return value
 }
 
@@ -175,5 +194,28 @@ export function setSetting<K extends keyof SettingsSchema>(key: K, value: Settin
   if (key === 'cloudProviders') {
     value = encryptCloudProviders(value as CloudProvidersSettings) as SettingsSchema[K]
   }
+  if (key === 'azure') {
+    value = encryptAzureSettings(value as AzureSettings) as SettingsSchema[K]
+  }
   store.set(key, value)
+}
+
+/** 读取 Azure 设置（缺省/损坏时回退默认值，保证老配置文件平滑升级） */
+export function getAzureSettings(): AzureSettings {
+  try {
+    const saved = getSetting('azure')
+    if (saved) return saved
+  } catch {
+    // 设置存储不可用时按未配置处理
+  }
+  return createDefaultAzureSettings()
+}
+
+/**
+ * Azure 是否真正可用：必须同时满足 启用开关 + 非空订阅密钥 + 区域或自定义端点至少一个。
+ * 任一缺失都视为未配置，合成与列表回退到 Edge，避免误配导致全量失败。
+ */
+export function isAzureEnabled(): boolean {
+  const a = getAzureSettings()
+  return a.enabled && !!a.subscriptionKey.trim() && !!(a.region.trim() || a.endpoint.trim())
 }

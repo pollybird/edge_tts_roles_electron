@@ -13,4 +13,4 @@
 
 ---
 
-完整更新日志见 [UPGRADE_CN.md](https://gitcode.com/pollybird/edge_tts_roles_electron/blob/main/UPGRADE_CN.md)。
+完整更新日志见 [UPGRADE_CN.md](https://gitcode.com/pollybird/tts_multivoice_audio_generator/blob/main/UPGRADE_CN.md)。

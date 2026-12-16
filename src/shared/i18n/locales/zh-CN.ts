@@ -184,7 +184,7 @@ const zhCN: LocalePack = {
 
   messages: {
     app: {
-      title: 'Edge-TTS 多角色音频生成器',
+      title: 'TTS 多角色音频生成器',
       proxyMode: '网络代理',
       proxyDirect: '直连 Internet',
       proxySystem: '使用系统代理',
@@ -460,6 +460,21 @@ const zhCN: LocalePack = {
       volcFailed: '火山引擎语音合成失败：{msg}'
     },
 
+    azure: {
+      sectionTitle: 'Azure 语音服务',
+      enabled: 'Azure 语音服务',
+      region: '区域',
+      customEndpoint: '自定义端点（可选）',
+      subscriptionKey: '订阅密钥',
+      endpointPlaceholder: 'https://<资源名>.cognitiveservices.azure.com',
+      switchNote:
+        '启用后默认在线引擎由 Edge-TTS 切换为 Azure：发音人列表来自 Azure，语气标签（[happy]、[sad] 等）改用 Azure 原生 SSML 情感实现，不再折算为语速/音量/音调偏移。',
+      helpAzure:
+        '1. 登录 Azure 门户，创建一个语音服务资源（或使用已有资源）。\n2. 在资源概览页复制「区域」（如 eastus）和其中一个「密钥」。\n3. 将密钥粘贴到上方订阅密钥框，并选择匹配的区域。\n4. 点击「测试连接」验证通过后，发音人列表即切换为 Azure 音色。',
+      notConfigured: 'Azure 未配置。请在 设置 → 语音服务商 中启用并填写订阅密钥。',
+      failed: 'Azure 语音合成失败：{msg}'
+    },
+
     dialog: {
       ok: '确定',
       textFilter: '文本文件',
@@ -473,7 +488,7 @@ const zhCN: LocalePack = {
 
     help: {
       title: '使用帮助',
-      message: 'Edge-TTS 多角色音频生成器 — 使用帮助',
+      message: 'TTS 多角色音频生成器 — 使用帮助',
       body:
         '一、标记语法\n' +
         '[A]...[O]  切换说话角色（默认 A-D，可在右侧“添加角色”扩展至最多 15 个；需先为角色选择发音人）\n' +
@@ -495,7 +510,7 @@ const zhCN: LocalePack = {
       title: '用户协议',
       message: '用户协议',
       body:
-        '欢迎使用 Edge-TTS 多角色音频生成器（以下简称“本软件”），在使用前请阅读本协议：\n\n' +
+        '欢迎使用 TTS 多角色音频生成器（以下简称“本软件”），在使用前请阅读本协议：\n\n' +
         '1. 本软件仅供学习研究及个人合法的语音制作用途，请勿用于生成任何违法、' +
         '侵权或违背公序良俗的内容。\n' +
         '2. 语音合成能力由 Microsoft Edge 在线语音服务提供，使用本软件需要联网；' +
@@ -512,7 +527,7 @@ const zhCN: LocalePack = {
 
     about: {
       title: '关于',
-      message: 'Edge-TTS 多角色音频生成器',
+      message: 'TTS 多角色音频生成器',
       version: '版本：{version}',
       tech: '技术：Electron + Vue 3，语音由 Microsoft Edge TTS 提供',
       copyright: 'Copyright © 2026 泰州姜堰钟毓信息技术有限公司',

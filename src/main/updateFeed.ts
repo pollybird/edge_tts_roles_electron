@@ -44,10 +44,12 @@ export interface FeedEndpoints {
 }
 
 export const DEFAULT_ENDPOINTS: FeedEndpoints = {
-  githubBase: 'https://github.com/pollybird/edge_tts_roles_electron/releases/latest/download/',
+  githubBase:
+    'https://github.com/pollybird/tts_multivoice_audio_generator/releases/latest/download/',
   gitcodeApiLatest:
-    'https://api.gitcode.com/api/v5/repos/pollybird/edge_tts_roles_electron/releases/latest',
-  gitcodeDownloadBase: 'https://gitcode.com/pollybird/edge_tts_roles_electron/releases/download/'
+    'https://api.gitcode.com/api/v5/repos/pollybird/tts_multivoice_audio_generator/releases/latest',
+  gitcodeDownloadBase:
+    'https://gitcode.com/pollybird/tts_multivoice_audio_generator/releases/download/'
 }
 
 export const DEFAULT_TIMEOUT_MS = 3500

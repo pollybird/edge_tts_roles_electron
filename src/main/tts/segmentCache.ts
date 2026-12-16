@@ -49,13 +49,22 @@ export class SegmentCache {
 
   /**
    * 由文本、语音参数与合成引擎计算稳定缓存键，任一参数变化都会得到不同片段。
-   * @param providerKey 引擎标识（'edge' 或 'piper:<modelId>'）：Edge 与 Piper 对同一
+   * @param providerKey 引擎标识（'edge' / 'azure' 或 'piper:<modelId>'）：不同引擎对同一
    *   文本的发音完全不同，缓存绝不能互串；piper 不同模型（音色）同理。
+   * @param tone 原始语气（仅原生情感渲染的引擎如 Azure 传入）：同文本同语音不同语气
+   *   产出不同音频，必须纳入键；回退路径（已 applyTone 折叠为数值）传 undefined，
+   *   此时不追加 tone 段，保持与历史 v4 键完全一致，避免 Edge/Piper 缓存失效。
    */
-  keyFor(text: string, settings: SegmentVoiceSettings, providerKey = 'edge'): string {
+  keyFor(
+    text: string,
+    settings: SegmentVoiceSettings,
+    providerKey = 'edge',
+    tone?: string
+  ): string {
     // v4：接入 Piper 离线引擎，缓存键加入引擎/模型维度并整体 bump 版本，
     // 使 v3 键空间（无引擎维度）全部失效重建，杜绝跨引擎产物复用。
-    const raw = `v4|${providerKey}|${settings.voice}|${settings.rate}|${settings.volume}|${settings.pitch}|${text}`
+    const tonePart = tone ? `|${tone}` : ''
+    const raw = `v4|${providerKey}|${settings.voice}|${settings.rate}|${settings.volume}|${settings.pitch}${tonePart}|${text}`
     return createHash('sha256').update(raw, 'utf8').digest('hex')
   }
 

@@ -24,7 +24,7 @@ const jaJP: LocalePack = {
 
   messages: {
     app: {
-      title: 'Edge-TTS 複数ボイス音声ジェネレーター',
+      title: 'TTS 複数ボイス音声ジェネレーター',
       proxyMode: 'ネットワークプロキシ',
       proxyDirect: 'インターネットに直接接続',
       proxySystem: 'システムプロキシを使用',
@@ -312,6 +312,22 @@ const jaJP: LocalePack = {
       volcFailed: '火山エンジン音声合成に失敗しました：{msg}'
     },
 
+    azure: {
+      sectionTitle: 'Azure Speech Service',
+      enabled: 'Azure 音声サービス',
+      region: 'リージョン',
+      customEndpoint: 'カスタム エンドポイント（任意）',
+      subscriptionKey: 'サブスクリプション キー',
+      endpointPlaceholder: 'https://<リソース名>.cognitiveservices.azure.com',
+      switchNote:
+        '有効にすると、既定のオンライン エンジンが Edge-TTS から Azure に切り替わります。音声リストは Azure から取得され、トーン タグ（[happy]、[sad] など）は抑揚のオフセットではなく Azure ネイティブ SSML の感情スタイルで描画されます。',
+      helpAzure:
+        '1. Azure Portal にサインインし、Speech リソースを作成（または既存のものを使用）します。\n2. リソースの概要ページで、「場所」（eastus など）と「キー」のいずれかをコピーします。\n3. キーを上のサブスクリプション キー欄に貼り付け、一致するリージョンを選択します。\n4. 「接続テスト」で確認できたら、音声リストが Azure の音声に切り替わります。',
+      notConfigured:
+        'Azure が構成されていません。設定 → 音声サービス で有効にし、サブスクリプション キーを入力してください。',
+      failed: 'Azure 音声合成に失敗しました：{msg}'
+    },
+
     dialog: {
       ok: 'OK',
       textFilter: 'テキストファイル',
@@ -325,7 +341,7 @@ const jaJP: LocalePack = {
 
     help: {
       title: 'ヘルプ',
-      message: 'Edge-TTS 複数ボイス音声ジェネレーター — ヘルプ',
+      message: 'TTS 複数ボイス音声ジェネレーター — ヘルプ',
       body:
         '1. マーカー\n' +
         '[A]...[O]  話し手を切り替え（既定は A-D、右側の「役割を追加」で最大 15 個まで拡張。各ロールに先にボイスを割り当ててください）\n' +
@@ -348,7 +364,7 @@ const jaJP: LocalePack = {
       title: '利用規約',
       message: '利用規約',
       body:
-        'Edge-TTS 複数ボイス音声ジェネレーター（以下「本ソフトウェア」）へようこそ。' +
+        'TTS 複数ボイス音声ジェネレーター（以下「本ソフトウェア」）へようこそ。' +
         'ご使用前に本規約をお読みください：\n\n' +
         '1. 本ソフトウェアは、学習・研究および個人による合法的な音声制作の目的でのみ提供されます。' +
         '違法、権利侵害、または公序良俗に反する内容の作成に使用しないでください。\n' +
@@ -366,7 +382,7 @@ const jaJP: LocalePack = {
 
     about: {
       title: 'バージョン情報',
-      message: 'Edge-TTS 複数ボイス音声ジェネレーター',
+      message: 'TTS 複数ボイス音声ジェネレーター',
       version: 'バージョン: {version}',
       tech: 'Electron + Vue 3 で構築。ボイスは Microsoft Edge TTS を使用。',
       copyright: 'Copyright © 2026 泰州姜堰鍾毓信息技術有限公司',

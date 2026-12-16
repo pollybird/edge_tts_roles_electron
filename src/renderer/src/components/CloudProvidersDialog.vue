@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { onMounted, reactive } from 'vue'
+import { onMounted, reactive, ref } from 'vue'
 import type {
+  AzureSettings,
   CloudProviderId,
   CloudProvidersSettings,
   CloudProxyMode,
   CloudProxySettings
 } from '../../../shared/types'
 import {
+  AZURE_REGIONS,
   CLOUD_PROVIDER_IDS,
+  createDefaultAzureSettings,
   createDefaultCloudProviders,
   DEFAULT_CLOUD_PROXY
 } from '../../../shared/types'
@@ -106,11 +109,11 @@ async function handleTest(id: CloudProviderId): Promise<void> {
 /** 各凭据输入框的明文显示状态（key: `${provider}:${field}`，默认密文） */
 const visible = reactive<Record<string, boolean>>({})
 
-function isVisible(p: CloudProviderId, f: string): boolean {
+function isVisible(p: string, f: string): boolean {
   return visible[`${p}:${f}`] === true
 }
 
-function toggleVisible(p: CloudProviderId, f: string): void {
+function toggleVisible(p: string, f: string): void {
   const key = `${p}:${f}`
   visible[key] = !visible[key]
 }
@@ -148,6 +151,72 @@ async function openConsole(id: CloudProviderId): Promise<void> {
   }
 }
 
+// ── Azure 语音服务（启用即替换默认 Edge 在线引擎与发音人列表） ────────────────
+const azureForm = reactive<AzureSettings>(createDefaultAzureSettings())
+const azureTesting = ref(false)
+const azureTestStatus = ref('')
+const azureHelpOpen = ref(false)
+
+async function persistAzure(): Promise<void> {
+  await window.api.setSetting('azure', JSON.parse(JSON.stringify(azureForm)))
+}
+
+function toggleAzureEnabled(e: Event): void {
+  azureForm.enabled = (e.target as HTMLInputElement).checked
+  void persistAzure()
+}
+
+function handleAzureRegion(e: Event): void {
+  azureForm.region = (e.target as HTMLSelectElement).value
+  void persistAzure()
+}
+
+function handleAzureEndpoint(e: Event): void {
+  azureForm.endpoint = (e.target as HTMLInputElement).value.trim()
+  void persistAzure()
+}
+
+function handleAzureKey(e: Event): void {
+  azureForm.subscriptionKey = (e.target as HTMLInputElement).value
+  void persistAzure()
+}
+
+function toggleAzureHelp(): void {
+  azureHelpOpen.value = !azureHelpOpen.value
+}
+
+function azureHelpLines(): string[] {
+  return t('azure.helpAzure').split('\n')
+}
+
+async function openAzureConsole(): Promise<void> {
+  try {
+    await window.api.openExternal(
+      'https://portal.azure.com/#create/Microsoft.CognitiveServicesSpeechServices'
+    )
+  } catch (err) {
+    azureTestStatus.value = err instanceof Error ? err.message : String(err)
+  }
+}
+
+async function handleAzureTest(): Promise<void> {
+  await persistAzure()
+  azureTesting.value = true
+  azureTestStatus.value = ''
+  try {
+    const res = await window.api.azureTest()
+    azureTestStatus.value = res.ok
+      ? t('cloud.testOk')
+      : t('cloud.testFailed', { msg: res.error ?? '' })
+  } catch (err) {
+    azureTestStatus.value = t('cloud.testFailed', {
+      msg: err instanceof Error ? err.message : String(err)
+    })
+  } finally {
+    azureTesting.value = false
+  }
+}
+
 function onKeydown(e: KeyboardEvent): void {
   if (e.key === 'Escape') {
     e.preventDefault()
@@ -167,6 +236,8 @@ onMounted(() => {
     }
     const savedProxy = await window.api.getSetting<Partial<CloudProxySettings>>('cloudProxy')
     Object.assign(proxyForm, DEFAULT_CLOUD_PROXY, savedProxy ?? {})
+    const savedAzure = await window.api.getSetting<Partial<AzureSettings>>('azure')
+    Object.assign(azureForm, createDefaultAzureSettings(), savedAzure ?? {})
   })()
 })
 </script>
@@ -231,6 +302,128 @@ onMounted(() => {
             />
           </label>
         </template>
+      </section>
+
+      <!-- Azure 语音服务：启用后替换默认 Edge 在线引擎与发音人列表；语气标签走原生 SSML 情感 -->
+      <section class="cloud-card" data-testid="cloud-card-azure">
+        <div class="cloud-card-head">
+          <label class="cloud-enable">
+            <input
+              type="checkbox"
+              :checked="azureForm.enabled"
+              data-testid="azure-enable"
+              @change="toggleAzureEnabled"
+            />
+            <span>{{ t('azure.sectionTitle') }}</span>
+          </label>
+          <div class="cloud-card-tools">
+            <button
+              type="button"
+              class="cloud-help-btn"
+              :title="t('cloud.helpTitle')"
+              :aria-label="t('cloud.helpTitle')"
+              :aria-expanded="azureHelpOpen"
+              data-testid="azure-help"
+              @click="toggleAzureHelp"
+            >
+              ?
+            </button>
+            <button
+              type="button"
+              class="btn small"
+              :disabled="azureTesting"
+              data-testid="azure-test"
+              @click="handleAzureTest"
+            >
+              {{ azureTesting ? t('cloud.testing') : t('cloud.test') }}
+            </button>
+          </div>
+        </div>
+
+        <div v-if="azureHelpOpen" class="cloud-help" data-testid="azure-help-panel">
+          <p v-for="(line, i) in azureHelpLines()" :key="i" class="cloud-help-line">{{ line }}</p>
+          <button type="button" class="cloud-help-link" @click="openAzureConsole">
+            {{ t('cloud.openConsole') }} ↗
+          </button>
+        </div>
+
+        <label class="field">
+          <span>{{ t('azure.region') }}</span>
+          <select :value="azureForm.region" data-testid="azure-region" @change="handleAzureRegion">
+            <option v-for="r in AZURE_REGIONS" :key="r.id" :value="r.id">{{ r.label }}</option>
+          </select>
+        </label>
+
+        <label class="field">
+          <span>{{ t('azure.customEndpoint') }}</span>
+          <input
+            :value="azureForm.endpoint"
+            type="text"
+            :placeholder="t('azure.endpointPlaceholder')"
+            autocomplete="off"
+            data-testid="azure-endpoint"
+            @input="handleAzureEndpoint"
+          />
+        </label>
+
+        <label class="field">
+          <span>{{ t('azure.subscriptionKey') }}</span>
+          <div class="cloud-input-wrap">
+            <input
+              :type="isVisible('azure', 'subscriptionKey') ? 'text' : 'password'"
+              autocomplete="off"
+              :value="azureForm.subscriptionKey"
+              data-testid="azure-subscription-key"
+              @input="handleAzureKey"
+            />
+            <button
+              type="button"
+              class="cloud-eye"
+              :title="t('cloud.toggleSecret')"
+              :aria-label="t('cloud.toggleSecret')"
+              :aria-pressed="isVisible('azure', 'subscriptionKey')"
+              data-testid="azure-eye-subscription-key"
+              @click="toggleVisible('azure', 'subscriptionKey')"
+            >
+              <!-- 密文时显示睁眼（点击明文），明文时显示闭眼（点击隐藏） -->
+              <svg
+                v-if="!isVisible('azure', 'subscriptionKey')"
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z" />
+                <circle cx="12" cy="12" r="3" />
+              </svg>
+              <svg
+                v-else
+                width="16"
+                height="16"
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                stroke-width="2"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+                aria-hidden="true"
+              >
+                <path
+                  d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"
+                />
+                <line x1="1" y1="1" x2="23" y2="23" />
+              </svg>
+            </button>
+          </div>
+        </label>
+
+        <p v-if="azureTestStatus" class="cloud-test-status">{{ azureTestStatus }}</p>
+        <p class="cloud-note">{{ t('azure.switchNote') }}</p>
       </section>
 
       <div v-for="p in PROVIDERS" :key="p" class="cloud-card" :data-testid="`cloud-card-${p}`">

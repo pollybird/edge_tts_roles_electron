@@ -21,7 +21,7 @@ const enUS: LocalePack = {
 
   messages: {
     app: {
-      title: 'Edge-TTS Multi-Voice Audio Generator',
+      title: 'TTS Multi-Voice Audio Generator',
       proxyMode: 'Network proxy',
       proxyDirect: 'Direct Internet',
       proxySystem: 'Use system proxy',
@@ -303,6 +303,22 @@ const enUS: LocalePack = {
       volcFailed: 'Volcengine speech synthesis failed: {msg}'
     },
 
+    azure: {
+      sectionTitle: 'Azure Speech Service',
+      enabled: 'Azure Speech Service',
+      region: 'Region',
+      customEndpoint: 'Custom endpoint (optional)',
+      subscriptionKey: 'Subscription Key',
+      endpointPlaceholder: 'https://<resource>.cognitiveservices.azure.com',
+      switchNote:
+        'When enabled, the default online engine switches from Edge-TTS to Azure: the voice list comes from Azure, and tone tags ([happy], [sad], etc.) are rendered with Azure native SSML emotions instead of prosody offsets.',
+      helpAzure:
+        '1. Sign in to the Azure Portal and create a Speech resource (or use an existing one).\n2. On the resource overview page, copy the Region (e.g. eastus) and one of the Keys.\n3. Paste the key into the Subscription Key field above and select the matching region.\n4. Click "Test connection"; once verified, the voice list switches to Azure voices.',
+      notConfigured:
+        'Azure is not configured. Enable it and fill in the Subscription Key in Settings → Cloud Speech Services.',
+      failed: 'Azure speech synthesis failed: {msg}'
+    },
+
     dialog: {
       ok: 'OK',
       textFilter: 'Text files',
@@ -316,7 +332,7 @@ const enUS: LocalePack = {
 
     help: {
       title: 'Help',
-      message: 'Edge-TTS Multi-Voice Audio Generator — Help',
+      message: 'TTS Multi-Voice Audio Generator — Help',
       body:
         '1. Markers\n' +
         '[A]...[O]  switch speaker (default A-D; click "+ Add Role" on the right to extend up to 15; assign a voice to each role first)\n' +
@@ -339,7 +355,7 @@ const enUS: LocalePack = {
       title: 'User Agreement',
       message: 'User Agreement',
       body:
-        'Welcome to the Edge-TTS Multi-Voice Audio Generator ("the Software"). ' +
+        'Welcome to the TTS Multi-Voice Audio Generator ("the Software"). ' +
         'Please read this agreement before use:\n\n' +
         '1. The Software is provided for study, research and lawful personal voice production only. ' +
         'Do not use it to create anything illegal, infringing or against public policy.\n' +
@@ -357,7 +373,7 @@ const enUS: LocalePack = {
 
     about: {
       title: 'About',
-      message: 'Edge-TTS Multi-Voice Audio Generator',
+      message: 'TTS Multi-Voice Audio Generator',
       version: 'Version: {version}',
       tech: 'Built with Electron + Vue 3. Voices provided by Microsoft Edge TTS.',
       copyright: 'Copyright © 2026 Taizhou Jiangyan Zhongyu Information Technology Co., Ltd.',

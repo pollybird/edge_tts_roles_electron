@@ -24,7 +24,7 @@ const deDE: LocalePack = {
 
   messages: {
     app: {
-      title: 'Edge-TTS Audio-Generator mit mehreren Stimmen',
+      title: 'TTS Audio-Generator mit mehreren Stimmen',
       proxyMode: 'Netzwerk-Proxy',
       proxyDirect: 'Direkte Internetverbindung',
       proxySystem: 'Systemproxy verwenden',
@@ -310,6 +310,22 @@ const deDE: LocalePack = {
       volcFailed: 'Volcengine-Sprachsynthese fehlgeschlagen: {msg}'
     },
 
+    azure: {
+      sectionTitle: 'Azure Speech Service',
+      enabled: 'Azure Speech Service',
+      region: 'Region',
+      customEndpoint: 'Benutzerdefinierter Endpunkt (optional)',
+      subscriptionKey: 'Abonnementschlüssel',
+      endpointPlaceholder: 'https://<Ressource>.cognitiveservices.azure.com',
+      switchNote:
+        'Nach der Aktivierung wechselt die Standard-Online-Engine von Edge-TTS zu Azure: Die Stimmenliste stammt von Azure, und Ton-Tags ([happy], [sad] usw.) werden mit nativen Azure-SSML-Emotionen statt mit Prosodie-Offsets wiedergegeben.',
+      helpAzure:
+        '1. Melden Sie sich beim Azure-Portal an und erstellen Sie eine Speech-Ressource (oder verwenden Sie eine vorhandene).\n2. Kopieren Sie auf der Übersichtsseite der Ressource die Region (z. B. eastus) und einen der Schlüssel.\n3. Fügen Sie den Schlüssel in das Feld „Abonnementschlüssel“ oben ein und wählen Sie die passende Region aus.\n4. Klicken Sie auf „Verbindung testen“; nach erfolgreicher Prüfung wechselt die Stimmenliste zu Azure-Stimmen.',
+      notConfigured:
+        'Azure ist nicht konfiguriert. Aktivieren Sie es und geben Sie den Abonnementschlüssel unter Einstellungen → Sprachdienste ein.',
+      failed: 'Azure-Sprachsynthese fehlgeschlagen: {msg}'
+    },
+
     dialog: {
       ok: 'OK',
       textFilter: 'Textdateien',
@@ -323,7 +339,7 @@ const deDE: LocalePack = {
 
     help: {
       title: 'Hilfe',
-      message: 'Edge-TTS Audio-Generator mit mehreren Stimmen — Hilfe',
+      message: 'TTS Audio-Generator mit mehreren Stimmen — Hilfe',
       body:
         '1. Markierungen\n' +
         '[A]...[O]  Sprecher wechseln (standardmäßig A-D; über „Rolle hinzufügen“ rechts bis zu 15 erweiterbar; jeder Rolle zuerst eine Stimme zuordnen)\n' +
@@ -346,7 +362,7 @@ const deDE: LocalePack = {
       title: 'Nutzungsvereinbarung',
       message: 'Nutzungsvereinbarung',
       body:
-        'Willkommen beim Edge-TTS Audio-Generator mit mehreren Stimmen („die Software“). ' +
+        'Willkommen beim TTS Audio-Generator mit mehreren Stimmen („die Software“). ' +
         'Bitte lesen Sie diese Vereinbarung vor der Verwendung:\n\n' +
         '1. Die Software dient ausschließlich Studien-, Forschungs- und rechtmäßigen persönlichen Sprachproduktionen. ' +
         'Erstellen Sie damit keine illegalen, rechtsverletzenden oder gegen die öffentliche Ordnung verstoßenden Inhalte.\n' +
@@ -364,7 +380,7 @@ const deDE: LocalePack = {
 
     about: {
       title: 'Über',
-      message: 'Edge-TTS Audio-Generator mit mehreren Stimmen',
+      message: 'TTS Audio-Generator mit mehreren Stimmen',
       version: 'Version: {version}',
       tech: 'Erstellt mit Electron + Vue 3. Stimmen von Microsoft Edge TTS.',
       copyright: 'Copyright © 2026 Taizhou Jiangyan Zhongyu Information Technology Co., Ltd.',

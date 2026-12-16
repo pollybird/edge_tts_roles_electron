@@ -1,11 +1,11 @@
 {
   "name": "edge-tts-roles",
   "version": "2.0.10",
-  "description": "Edge-TTS 多角色音频生成器",
+  "description": "TTS 多角色音频生成器",
   "license": "AGPL-3.0-only",
   "main": "./out/main/index.js",
   "author": "泰州姜堰钟毓信息技术有限公司 <44961355+pollybird@users.noreply.github.com>",
-  "homepage": "https://github.com/pollybird/edge_tts_roles_electron",
+  "homepage": "https://github.com/pollybird/tts_multivoice_audio_generator",
   "scripts": {
     "format": "prettier --write .",
     "lint": "eslint --cache .",

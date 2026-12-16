@@ -24,7 +24,7 @@ const esES: LocalePack = {
 
   messages: {
     app: {
-      title: 'Generador de audio multi-voz Edge-TTS',
+      title: 'Generador de audio multi-voz TTS',
       proxyMode: 'Proxy de red',
       proxyDirect: 'Conexión directa a Internet',
       proxySystem: 'Usar proxy del sistema',
@@ -309,6 +309,22 @@ const esES: LocalePack = {
       volcFailed: 'Error de síntesis de voz de Volcengine: {msg}'
     },
 
+    azure: {
+      sectionTitle: 'Azure Speech Service',
+      enabled: 'Azure Speech Service',
+      region: 'Región',
+      customEndpoint: 'Punto de conexión personalizado (opcional)',
+      subscriptionKey: 'Clave de suscripción',
+      endpointPlaceholder: 'https://<recurso>.cognitiveservices.azure.com',
+      switchNote:
+        'Al activarlo, el motor en línea predeterminado cambia de Edge-TTS a Azure: la lista de voces procede de Azure y las etiquetas de tono ([happy], [sad], etc.) se renderizan con emociones SSML nativas de Azure en lugar de desplazamientos de prosodia.',
+      helpAzure:
+        '1. Inicie sesión en Azure Portal y cree un recurso de Voz (o use uno existente).\n2. En la página de información general del recurso, copie la Región (por ejemplo, eastus) y una de las Claves.\n3. Pegue la clave en el campo Clave de suscripción de arriba y seleccione la región correspondiente.\n4. Haga clic en «Probar conexión»; cuando se valide, la lista de voces cambiará a las voces de Azure.',
+      notConfigured:
+        'Azure no está configurado. Actívelo y escriba la clave de suscripción en Ajustes → Servicios de voz.',
+      failed: 'Error en la síntesis de voz de Azure: {msg}'
+    },
+
     dialog: {
       ok: 'Aceptar',
       textFilter: 'Archivos de texto',
@@ -322,7 +338,7 @@ const esES: LocalePack = {
 
     help: {
       title: 'Ayuda',
-      message: 'Generador de audio multi-voz Edge-TTS — Ayuda',
+      message: 'Generador de audio multi-voz TTS — Ayuda',
       body:
         '1. Marcadores\n' +
         '[A]...[O]  cambiar de locutor (de forma predeterminada A-D; haga clic en «Añadir rol» a la derecha para ampliar hasta 15; asigne primero una voz a cada rol)\n' +
@@ -345,7 +361,7 @@ const esES: LocalePack = {
       title: 'Acuerdo de usuario',
       message: 'Acuerdo de usuario',
       body:
-        'Bienvenido al Generador de audio multi-voz Edge-TTS («el Software»). ' +
+        'Bienvenido al Generador de audio multi-voz TTS («el Software»). ' +
         'Lea este acuerdo antes de usarlo:\n\n' +
         '1. El Software se proporciona únicamente para estudio, investigación y producción de voz personal lícita. ' +
         'No lo utilice para crear nada ilegal, infractor o contrario al orden público.\n' +
@@ -363,7 +379,7 @@ const esES: LocalePack = {
 
     about: {
       title: 'Acerca de',
-      message: 'Generador de audio multi-voz Edge-TTS',
+      message: 'Generador de audio multi-voz TTS',
       version: 'Versión: {version}',
       tech: 'Desarrollado con Electron + Vue 3. Voces proporcionadas por Microsoft Edge TTS.',
       copyright: 'Copyright © 2026 Taizhou Jiangyan Zhongyu Information Technology Co., Ltd.',

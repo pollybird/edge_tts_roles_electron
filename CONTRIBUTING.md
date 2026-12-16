@@ -1,6 +1,6 @@
 # Contributing Guide
 
-Thanks for your interest in the **Edge-TTS Multi-Voice Audio Generator**! This guide explains how to get started with development, report issues, and open pull requests (PRs).
+Thanks for your interest in the **TTS Multi-Voice Audio Generator**! This guide explains how to get started with development, report issues, and open pull requests (PRs).
 
 Before contributing, please read the [Code of Conduct](CODE_OF_CONDUCT.md).
 
@@ -23,14 +23,14 @@ Before contributing, please read the [Code of Conduct](CODE_OF_CONDUCT.md).
 - **Node.js**: CI uses Node 20. We recommend Node 20 or a newer LTS locally.
 - **Package manager**: This project uses **npm** (the repo ships `package-lock.json`; CI installs with `npm ci`). Please do not add pnpm / yarn lockfiles.
 - **Git**: The default branch is `main`.
-- **Hosting**: The primary repository is on [GitCode](https://gitcode.com/pollybird/edge_tts_roles_electron), mirrored to GitHub.
+- **Hosting**: The primary repository is on [GitHub](https://github.com/pollybird/tts_multivoice_audio_generator), mirrored to GitCode.
 
 ## Setting Up the Development Environment
 
 ```bash
 # 1. Fork the repo, then clone your fork
-git clone https://gitcode.com/<your-username>/edge_tts_roles_electron.git
-cd edge_tts_roles_electron
+git clone https://github.com/<your-username>/tts_multivoice_audio_generator.git
+cd tts_multivoice_audio_generator
 
 # 2. Install dependencies (triggers postinstall: patch-package + electron-builder install-app-deps)
 npm ci
@@ -128,7 +128,7 @@ Documentation in this repo comes in **both English and Chinese** — keep the tw
    ```bash
    git push origin feature/my-change
    ```
-5. Open a **PR** against `main` on GitCode / GitHub and fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md) (type of change, summary, related issue, checklist).
+5. Open a **PR** against `main` on GitHub / GitCode and fill in the [PR template](.github/PULL_REQUEST_TEMPLATE.md) (type of change, summary, related issue, checklist).
 
 CI automatically runs **typecheck → lint → unit tests → e2e** on every PR; all must pass before merge.
 

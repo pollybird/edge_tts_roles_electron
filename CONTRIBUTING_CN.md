@@ -1,6 +1,6 @@
 # 贡献指南
 
-感谢你对 **Edge-TTS 多角色音频生成器** 的关注！本指南说明如何参与开发、提交问题与发起拉取请求（PR）。
+感谢你对 **TTS 多角色音频生成器** 的关注！本指南说明如何参与开发、提交问题与发起拉取请求（PR）。
 
 在参与之前，请先阅读 [行为准则](CODE_OF_CONDUCT.md)。
 
@@ -23,14 +23,14 @@
 - **Node.js**：CI 使用 Node 20，建议本地使用 Node 20 或更高 LTS 版本。
 - **包管理器**：本项目使用 **npm**（仓库含 `package-lock.json`，CI 用 `npm ci` 安装），请不要混入 pnpm / yarn 的 lockfile。
 - **Git**：默认分支为 `main`。
-- **代码托管**：主仓库位于 [GitCode](https://gitcode.com/pollybird/edge_tts_roles_electron)，并镜像到 GitHub。
+- **代码托管**：主仓库位于 [GitHub](https://github.com/pollybird/tts_multivoice_audio_generator)，并镜像到 GitCode。
 
 ## 搭建开发环境
 
 ```bash
 # 1. Fork 仓库后克隆到本地
-git clone https://gitcode.com/<你的用户名>/edge_tts_roles_electron.git
-cd edge_tts_roles_electron
+git clone https://github.com/<你的用户名>/tts_multivoice_audio_generator.git
+cd tts_multivoice_audio_generator
 
 # 2. 安装依赖（会触发 postinstall：patch-package + electron-builder install-app-deps）
 npm ci
@@ -128,7 +128,7 @@ npm run dev
    ```bash
    git push origin feature/my-change
    ```
-5. 在 GitCode / GitHub 上**发起 PR** 到 `main` 分支，填写 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md) 中的内容（变更类型、概述、关联 Issue、自检清单）。
+5. 在 GitHub / GitCode 上**发起 PR** 到 `main` 分支，填写 [PR 模板](.github/PULL_REQUEST_TEMPLATE.md) 中的内容（变更类型、概述、关联 Issue、自检清单）。
 
 CI 会在 PR 上自动运行 **typecheck → lint → unit test → e2e**，全部通过后方可合并。
 

@@ -1,8 +1,10 @@
-# edge-tts-roles 使用手册
+# TTS 多角色音频生成器 使用手册
 
-**Edge-TTS 多角色音频生成器**（v2.0.10）
+**TTS 多角色音频生成器**（v2.0.10）
 
 一个将带标记的文本脚本转换为多人配音音频的桌面应用。它默认利用微软 Edge 在线语音合成服务（亦可选配内置离线引擎，或接入 Google / 讯飞 / 火山等云语音服务商），让你为不同的说话人分配不同的神经网络音色，在一个脚本里自由切换角色、控制停顿、插入提示音，并支持配乐，最终导出为 WAV / MP3 / OGG / FLAC 音频文件。
+
+> **更名说明（2026 年 12 月）：** 本项目原名为 **Edge-TTS 多角色音频生成器**，仓库原名为 `edge_tts_roles_electron`；现更名为 **TTS 多角色音频生成器**（仓库 `tts_multivoice_audio_generator`），以反映其支持多种语音引擎（Edge、Azure、离线 Piper 引擎以及 Google / 讯飞 / 火山等云服务商）。默认引擎仍是微软 Edge TTS，仅项目与界面显示名变更。内部标识（`edge-tts-roles`）保持不变，已安装用户的自动更新不受影响，无需重装。
 
 > 本手册同时面向**最终用户**与**开发者**，前半部分为使用指南，后半部分为开发、构建与发布指南。
 
@@ -50,7 +52,7 @@
 
 ## 1. 软件简介
 
-**Edge TTS 多角色音频生成器（edge-tts-roles）** 是一款本地桌面应用：
+**TTS 多角色音频生成器（edge-tts-roles）** 是一款本地桌面应用：
 
 - 输入一段**纯文本脚本**，在文本中插入轻量标记：`[A]`、`[B]`、`[1000]`、`[R]`；
 - 为 **各角色（A–O，默认启用 A–D，最多 15 个）** 分别指定一个**神经网络发音人**，并各自调节语速、音量、音调；
@@ -76,12 +78,13 @@
 | 自动更新 | 启动后静默检查更新，也可手动检查；发现新版本先弹窗确认（可跳过该版本）；简体中文系统默认优先 GitCode 更新源，其余环境 GitHub 优先（双向回退） |
 | 离线引擎 | 内置 Piper 神经网络语音合成（可选）：从 53 种语言的精选目录按需下载模型即可完全离线合成；三种策略——在线优先（默认）/ 仅在线 / 仅离线 |
 | 云语音服务商 | 可选接入 Google Cloud TTS / 讯飞 / 火山引擎；在「设置 → 语音服务商」配置凭据并可一键测试连接，启用后其音色出现在发音人下拉（仅离线模式下隐藏）（v2.0.8） |
-| 语气标签 | 六种语气标记 `[happy]`/`[sad]`/`[angry]`/`[gentle]`/`[excited]`/`[calm]` … `[/tone]`，叠加在角色参数之上，对所有引擎通用，可嵌套（v2.0.8） |
+| Azure 语音引擎 | 自带 Azure 语音订阅即可替换默认的 Edge 在线引擎与音色目录（「设置 → 语音服务商」）；31 个全球 + 3 个中国区（21Vianet）区域自动解析到 `*.tts.speech.azure.cn`；实时 `voices/list` 含 `StyleList`；一键连接测试（v2.0.10） |
+| 语气标签 | 六种语气标记 `[happy]`/`[sad]`/`[angry]`/`[gentle]`/`[excited]`/`[calm]` … `[/tone]`，叠加在角色参数之上，对所有引擎通用，可嵌套；在支持对应 `StyleList` 的 Azure 音色上以 SSML `<mstts:express-as>` 原生渲染（v2.0.8 / v2.0.10） |
 | 诊断信息 | 「帮助 → 诊断信息」一键收集版本 / 平台 / 二进制路径 / 缓存占用 / 已下载模型清单，便于反馈问题（v2.0.7） |
 
 ### 1.2 注意事项
 
-- **默认联网，离线可选**：内置发音人由微软 Edge 在线语音服务合成，需要联网；内置的 Piper 离线引擎下载模型后也可完全离线合成（**设置 → 离线引擎设置**，见 [5.4](#54-离线引擎piper-模型)）。离线模型支持语速与音量，音调不支持。
+- **默认联网，离线可选**：内置发音人由微软 Edge 在线语音服务合成，需要联网；你也可以用自带订阅密钥（含 Azure 中国区 / 21Vianet 区域）接入 **Azure 语音** 替换默认在线引擎（**设置 → 语音服务商**，见 [5.6](#56-azure-语音服务)）。内置的 Piper 离线引擎下载模型后也可完全离线合成（**设置 → 离线引擎设置**，见 [5.4](#54-离线引擎piper-模型)）。离线模型支持语速与音量，音调不支持。
 - 本应用是**独立客户端**，与微软公司不存在隶属、赞助或背书关系。
 - 语音内容请遵守你所在司法辖区的法律法规，并尊重发音人（声音）与合成内容的合理使用边界。
 
@@ -304,6 +307,27 @@
 启用并配置成功后，对应音色会以独立分组出现在各角色的发音人下拉中（音色 id 前缀分别为 `google:` / `xfyun:` / `volc:`），与 Edge / Piper 音色走同一套分段合成管线与磁盘缓存，付费 API 失败时最多自动重试 3 次。当离线策略设为「仅离线」时，云音色会被隐藏。
 
 安全说明：凭据在落盘时通过 Electron `safeStorage` 加密（使用操作系统钥匙串）；`safeStorage` 不可用时回退为明文，解密失败则视为历史明文迁移。启用开关本身保持明文布尔值。
+
+### 5.6 Azure 语音服务
+
+Azure 语音是一个可选的**默认在线引擎替代品**。与 Google / 讯飞 / 火山服务商（在每个角色下拉中新增一个独立分组）不同，启用 Azure 会把*默认*在线 provider 与*默认*音色目录从 Edge 切换为 Azure——启用期间不再使用 Edge 引擎及其音色。未配置 Azure 时，一切保持 Edge 默认，行为不变。
+
+打开对话框：菜单栏 **设置 → 语音服务商...**。**Azure** 区块位于对话框顶部：
+
+- 打开「启用 Azure」开关；
+- 从下拉中选择**区域**（31 个全球区域，外加三个 Azure 中国区 / 21Vianet 区域：`chinaeast2`、`chinanorth2`、`chinanorth3`），或改为填写**自定义端点**（优先于区域）；
+- 粘贴**订阅密钥**——该字段为带显隐切换的密码输入框；
+- 点击「测试连接」——会通过 `voices/list` 拉取音色列表，并用「你好」做一次微型合成，端到端验证密钥。
+
+仅当**启用开关打开、订阅密钥非空、且提供了区域或自定义端点**时，Azure 才被视为已启用（`isAzureEnabled()`）。关闭对话框会刷新主音色列表，切换为 Azure 实时目录——每个音色附带其 `StyleList`，用于判定语气能否原生渲染（见下文）。若 Azure 音色列表加载失败，应用回退到 Edge 列表（两者共享 `ShortName`，已有角色选择仍可继续使用）。
+
+说明：
+
+- **Azure 中国区（21Vianet）主权云**：任何以 `china` 开头的区域 id 都会自动解析到主权云域名 `*.tts.speech.azure.cn`——例如 `chinaeast2` → `https://chinaeast2.tts.speech.azure.cn`。鉴权头（`Ocp-Apim-Subscription-Key`）与 REST 路径与全球云完全一致。自定义端点始终覆盖自动解析的端点。订阅密钥与区域绑定，请使用所选区域签发的密钥。
+- **语气原生渲染**：Azure 启用时，六个语气标签（`[happy]`、`[sad]`、`[angry]`、`[gentle]`、`[excited]`、`[calm]`）会以 SSML `<mstts:express-as style="...">` 原生渲染（`cheerful` / `sad` / `angry` / `gentle` / `excited` / `calm`），**仅当所选音色在其 `StyleList` 中声明了该 style 时**；否则语气回退为语速/音量/音调偏移（`applyTone`），使不支持该语气的音色仍以非中性方式朗读，而不会读成平淡的中性语调。
+- **凭据**：仅订阅密钥通过 Electron `safeStorage`（系统钥匙串）落盘加密；启用标志、区域与自定义端点保持明文。`safeStorage` 不可用时回退为明文，解密失败视为历史明文迁移（与 v2.0.9 云服务商凭据同一机制）。
+- **可靠性与缓存**：Azure 合成走同一套分段管线，失败时最多重试 3 次（与付费云 API 同一 `CLOUD_MAX_ATTEMPTS` 上限），并使用独立的 `azure` 缓存键维度，与 Edge 缓存隔离。仅在存在语气时才在缓存键追加语气维度，因此既有 Edge / Piper 缓存键不变——升级不会导致缓存失效。
+- **回退与离线**：Azure 合成失败时，在「在线优先」（默认）策略下回退到已下载的 Piper 模型；「仅在线」时错误直接抛出。「仅离线」模式下发音人下拉切换为已下载的 Piper 模型，Azure 音色隐藏（文本不出本机），与 Edge 及云服务商的行为一致。
 
 ---
 
@@ -572,13 +596,13 @@
 
 默认启用 A–D。在「角色语音设置」面板点击「添加角色」，即可按顺序启用 E、F……直至最多 15 个（A–O）；达到上限时按钮会禁用并提示。点击「移除角色」可移除已添加的角色（默认的 A–D 不可移除）。新增的角色会出现在编辑器工具栏（「更多角色」下拉）与标记语法中，其设置与启用集合跨重启持久化。加载一份含 E–O 的配置文件也会自动展开到对应角色。
 
-**Q13：云语音服务商的凭据安全吗？**
+**Q13：云服务商 / Azure 的凭据安全吗？**
 
-在「设置 → 语音服务商」填入的凭据，保存时通过 Electron `safeStorage` 加密后再写入磁盘（使用操作系统钥匙串），不会以明文出现在配置文件中；只有启用开关保持明文布尔值。系统不支持 `safeStorage` 时会回退为明文，解密失败则视为历史明文自动迁移。
+在「设置 → 语音服务商」填入的凭据，保存时通过 Electron `safeStorage` 加密后再写入磁盘（使用操作系统钥匙串），不会以明文出现在配置文件中；只有启用开关保持明文布尔值。Azure 订阅密钥采用同一方式加密；仅 Azure 的启用开关 / 区域 / 自定义端点保持明文。系统不支持 `safeStorage` 时会回退为明文，解密失败则视为历史明文自动迁移。
 
 **Q14：语气标签怎么用？**
 
-在文本中用 `[happy]`、`[sad]`、`[angry]`、`[gentle]`、`[excited]`、`[calm]` 标记某段文本的语气，用 `[/tone]` 闭合（不闭合则延续到文末或下一个语气标签）。语气会折算为语速 / 音量 / 音调的偏移，叠加在当前角色的参数之上，对 Edge / Piper / 云服务商所有引擎都生效。也可用编辑器工具栏的语气选择器 + 「插入语气」按钮快速插入。
+在文本中用 `[happy]`、`[sad]`、`[angry]`、`[gentle]`、`[excited]`、`[calm]` 标记某段文本的语气，用 `[/tone]` 闭合（不闭合则延续到文末或下一个语气标签）。语气会折算为语速 / 音量 / 音调的偏移，叠加在当前角色的参数之上，对 Edge / Piper / 云服务商所有引擎都生效。在 Azure 上，当所选音色的 `StyleList` 声明了对应风格时，语气会以 SSML `<mstts:express-as>` 原生渲染（`cheerful` / `sad` / `angry` / `gentle` / `excited` / `calm`）；否则回退为韵律偏移，朗读不会变成平淡的中性语调。也可用编辑器工具栏的语气选择器 + 「插入语气」按钮快速插入。
 
 ---
 
@@ -594,6 +618,7 @@
 | 歌词/字幕与音频不同步 | 播放器缓存了旧字幕文件，或该播放器歌词引擎有缺陷 | 彻底退出播放器后重新打开；或换标准播放器（网易云音乐、VLC 等）验证 |
 | 菜单变英文/变回系统语言 | 语言偏好被重置或首次运行 | 通过「语言(L)」菜单重新选择，选择即持久化 |
 | 云音色不出现 / 提示未配置凭据 | 未在「设置 → 语音服务商」启用，或凭据错误未通过连接测试；或处于「仅离线」模式 | 启用服务商、核对凭据并点「测试连接」；确认离线策略不是「仅离线」 |
+| Azure 音色不出现 / Azure 合成失败 | 未在「设置 → 语音服务商」启用 Azure，或密钥 + 区域/端点未通过连接测试；或处于「仅离线」模式 | 启用 Azure、核对密钥与区域/端点并点「测试连接」；确认离线策略不是「仅离线」 |
 | 需要收集环境信息反馈问题 | — | 打开「帮助 → 诊断信息」，一键复制版本 / 平台 / 二进制路径 / 缓存 / 模型清单 |
 
 ---
@@ -603,7 +628,7 @@
 ## 15. 项目结构
 
 ```
-edge_tts_roles_electron/
+tts_multivoice_audio_generator/
 ├── src/
 │   ├── main/                 Electron 主进程
 │   │   ├── index.ts          应用生命周期、主窗口、启动初始化
@@ -612,8 +637,9 @@ edge_tts_roles_electron/
 │   │   ├── tts/              TTS 职责子模块
 │   │   │   ├── provider/             TTS Provider 抽象层（接口 + edgeTtsProvider / piperProvider）
 │   │   │   ├── cloud/                云 TTS 服务商（google / xfyun / volc provider + 目录 + 代理）
+│   │   │   ├── azure/                Azure 语音 provider（启用时替换 Edge 默认）+ 目录 + 端点解析
 │   │   │   ├── piper/                Piper 离线引擎（模型目录 / 定位 / 模型管理）
-│   │   │   ├── voiceCatalog.ts       语音列表缓存（Edge + 云 + Piper 汇总）
+│   │   │   ├── voiceCatalog.ts       Edge 音色列表缓存（拉取一次后进程内缓存）；启用 Azure 时由 ttsService 实时拉取 Azure voices/list
 │   │   │   ├── segmentCache.ts       片段 PCM 磁盘缓存（断点续传/LRU，键版本化 v3）
 │   │   │   └── segmentSynthesizer.ts 单片段流式合成、重试、空闲看门狗、完整性校验
 │   │   ├── subtitles.ts      字幕生成（LRC/SRT，按 PCM 样本计数与音频对齐）
@@ -625,7 +651,7 @@ edge_tts_roles_electron/
 │   │   ├── updatePrompt.ts   「不再提示此版本」判定（纯函数，可单测）
 │   │   ├── updateFeed.ts     更新源探测（纯逻辑，可注入 mock fetch 单测）
 │   │   ├── menu.ts           本地化系统菜单（文件/编辑/语言/设置/帮助）
-│   │   └── settings.ts       electron-store 类型化配置（角色设置、启用角色、云服务商凭据、输出、语言、协议、跳过的更新版本等）
+│   │   └── settings.ts       electron-store 类型化配置（角色设置、启用角色、云服务商 / Azure 凭据、输出、语言、协议、跳过的更新版本等）
 │   ├── preload/
 │   │   └── index.ts          contextBridge 暴露 window.api（类型见 shared/types）
 │   ├── renderer/             Vue 3 渲染进程
@@ -641,10 +667,11 @@ edge_tts_roles_electron/
 │       ├── types.ts          请求/响应类型与 RendererApi IPC 契约
 │       ├── ipc.ts            IPC 通道名（唯一事实来源）
 │       ├── textParser.ts     标记解析器（角色 A–O + 语气标签）
+│       ├── toneRender.ts     语气 → 原生 SSML 映射 + Azure SSML 构造（不依赖 Electron，可单测）
 │       ├── voiceGroups.ts    音色分组/排序
 │       ├── voiceDisplay.ts   音色名本地化
 │       └── i18n/             i18n 核心（index/buildLocaleNames/types）+ 9 个语言包
-├── tests/                    vitest 单元测试（17 文件 / 214 用例）
+├── tests/                    vitest 单元测试（19 文件 / 243 用例）
 ├── e2e/                      Playwright + Electron UI 自动化（4 规格 / 14 用例）
 ├── patches/                  patch-package 补丁（修复 edge-tts-universal 端点）
 ├── scripts/
@@ -711,7 +738,7 @@ npm run build        # typecheck + electron-vite 构建（输出 out/）
 
 ### 18.1 单元测试（vitest）
 
-测试框架为 **vitest** 4.x，配置在 `vitest.config.mts`（Node 环境，仅覆盖 `tests/` 下的纯逻辑）；当前 **17 个测试文件、214 个用例全部通过**：
+测试框架为 **vitest** 4.x，配置在 `vitest.config.mts`（Node 环境，仅覆盖 `tests/` 下的纯逻辑）；当前 **19 个测试文件、243 个用例全部通过**：
 
 ```bash
 npm test
@@ -731,6 +758,8 @@ npm test
 | `tts/segmentCache` + `tts/segmentSynthesizer` | 片段缓存键稳定性（含版本前缀）、退避表 ±20% 抖动、停止指令中断、段间冷却状态机、逐词文本尾部对齐判定 |
 | `tts/piper/*`（piperModels / piperProvider / piperStrategy） | 模型目录校验、多说话人默认 speaker、离线策略选源 |
 | `tts/cloud/*`（googleProvider / xfyunProvider / volcProvider / proxy） | 三家云 provider 请求构造、目录解析、代理与重试 |
+| `toneRender` | 语气 → Azure `style` 映射（`cheerful`/`sad`/`angry`/`gentle`/`excited`/`calm`）、`StyleList` 能力判定（不支持时回退 `applyTone`）、Azure SSML 构造与 XML 转义 |
+| `tts/azure/*`（azureProvider） | 端点解析（全球 `*.microsoft.com` vs. 中国 `*.azure.cn`、自定义端点优先）与 Azure 连接测试 |
 | `ttsService` | 合成管线编排与段调度 |
 | `updatePrompt` | 「不再提示此版本」按版本号持久化语义、手动检查无视跳过偏好 |
 | `updateFeed` | 简体中文系统 GitCode 优先、其余环境 GitHub 优先、双向回退（含 HTML 错误页识别）、双源失败分支、平台→latest*.yml 映射 |
@@ -909,8 +938,8 @@ GITCODE_TOKEN=xxx npm run release:gitcode   # 镜像到 GitCode
 
 | 资源 | 地址 |
 | --- | --- |
-| 项目主页（AtomGit） | https://atomgit.com/pollybird/edge_tts_roles_electron |
-| GitHub 镜像 | https://github.com/pollybird/edge_tts_roles_electron |
+| 项目主页（AtomGit） | https://atomgit.com/pollybird/tts_multivoice_audio_generator |
+| GitHub 镜像 | https://github.com/pollybird/tts_multivoice_audio_generator |
 | 发布说明/下载 | 各平台 Release 页面 |
 | 公司网站 | https://www.tzzhy.cn/ |
 
@@ -931,7 +960,7 @@ GITCODE_TOKEN=xxx npm run release:gitcode   # 镜像到 GitCode
 
 | 版本 | 主要内容 |
 | --- | --- |
-| v2.0.10 | 角色上限由 4 提升至 **15（A–O）**，默认仍启用 A–D；`RoleId`/常量/textParser/编辑器高亮全覆盖；角色设置改网格布局并新增「添加角色 / 移除角色」（达 15 上限禁用并提示）；编辑器工具栏新增「更多角色」下拉插入 E–O；`activeRoleIds` 与 `roleSettings` 跨重启持久化；加载含 E–O 的配置时自动展开角色列表；i18n 新增 `roles.*`；新增 `tests/roleIds.test.ts`，单测增至 214 例 |
+| v2.0.10 | **Azure 语音**可替换默认的 Edge 在线引擎与音色目录（设置 → 语音服务商；31 个全球 + 3 个中国区/21Vianet 区域自动解析到 `*.tts.speech.azure.cn`，自定义端点优先；实时 `voices/list` 含 `StyleList`）；六个语气标签在音色 `StyleList` 支持时以 Azure SSML `<mstts:express-as>` 原生渲染，否则回退为韵律偏移；订阅密钥经 `safeStorage` 落盘加密；重试上限 3 次并使用独立的 `azure` 缓存维度。角色上限由 4 提升至 **15（A–O）**，默认仍启用 A–D；`RoleId`/常量/textParser/编辑器高亮全覆盖；角色设置改网格布局并新增「添加角色 / 移除角色」（达 15 上限禁用并提示）；编辑器工具栏新增「更多角色」下拉插入 E–O；`activeRoleIds` 与 `roleSettings` 跨重启持久化；加载含 E–O 的配置时自动展开角色列表；i18n 新增 `roles.*`；新增 `tests/roleIds.test.ts` / `tests/toneRender.test.ts` / `tests/azureProvider.test.ts`，单测增至 243 例 |
 | v2.0.9 | 云服务商凭据改用 Electron **`safeStorage`（系统钥匙串）加密落盘**（getSetting/setSetting 透明加解密，启用开关保持明文，不可用时回退明文，解密失败视为历史明文迁移，空串不加密）；移除误装的 `build` 依赖；**macOS 产物由 zip 改为 dmg**，发布 workflow 拆为 `build-linux-win` + `build-mac` 两作业 |
 | v2.0.8 | 新增三家云 TTS（**Google / 讯飞 iFlytek / 火山 Volcengine**），入口「设置 → 语音服务商」对话框（启用开关 + 字段 + 一键测试连接），启用后音色以 optgroup 出现在角色下拉（`google:`/`xfyun:`/`volc:` 前缀），走同一合成管线与磁盘缓存，付费 API 重试上限 3 次，仅离线模式隐藏云音色；新增**语气标签** `[happy][sad][angry][gentle][excited][calm]…[/tone]`（可嵌套，折算韵律偏移叠加在角色设置上并夹取到滑块范围，对所有引擎通用），编辑器工具栏加语气选择器 + 插入语气按钮并独立高亮；用 patch-package 修复 Edge TTS 端点迁移；Windows 安装包自签名代码签名（SHA-256 + DigiCert RFC3161 时间戳） |
 | v2.0.7 | 新增「帮助 → **诊断**」原生对话框（含版本/平台/FFmpeg·Piper 路径/eSpeak 目录/缓存占用/已下载模型，Copy 按钮，9 语言本地化）；统一 `EDGE_TTS_DEBUG=1` 开关（每段合成源 + 样本数日志）；Piper 多说话人模型自动 `--speaker 0`；离线合成走原始 PCM 直通；新增 `scripts/sync-piper-catalog.mjs`（`--dry-run`/`--check`）；模型下载加固（`.part` + Range + 镜像回退 + MD5/魔数校验 + 断点续传 UI + 删除清理）；`audioProcessor` 拆为目录；新增离线策略 E2E 用例与 vitest 用例 |

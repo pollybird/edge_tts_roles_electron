@@ -1,8 +1,10 @@
-# edge-tts-roles User Manual
+# TTS Multi-Voice Audio Generator User Manual
 
-**Edge-TTS Multi-Voice Audio Generator** (v2.0.10)
+**TTS Multi-Voice Audio Generator** (v2.0.10)
 
 A desktop application that turns marker-based text scripts into multi-speaker audio. It uses Microsoft's online Edge speech synthesis service by default (an optional bundled offline engine is also available, or you can connect cloud speech providers such as Google / iFlytek / Volcengine): assign a different neural voice to each speaker, switch roles freely in one script, control pauses and beeps, optionally add music, and export WAV / MP3 / OGG / FLAC files.
+
+> **Renamed (Dec 2026):** this project used to be called **Edge-TTS Multi-Voice Audio Generator**, with the repository named `edge_tts_roles_electron`. It is now **TTS Multi-Voice Audio Generator** (repo `tts_multivoice_audio_generator`) to reflect that it supports multiple speech engines (Edge, Azure, the offline Piper engine, and cloud providers Google / iFlytek / Volcengine). The default engine is still Microsoft Edge TTS; only the project and UI display names changed. Internal identifiers (`edge-tts-roles`) are unchanged, so installed copies keep auto-updating — no reinstall required.
 
 > This manual addresses both **end users** and **developers**: the first half is a usage guide, the second half covers development, building and releasing.
 
@@ -50,7 +52,7 @@ A desktop application that turns marker-based text scripts into multi-speaker au
 
 ## 1. About the App
 
-**Edge-TTS Multi-Voice Audio Generator (edge-tts-roles)** is a local desktop app that:
+**TTS Multi-Voice Audio Generator (edge-tts-roles)** is a local desktop app that:
 
 - Takes a **plain-text script** with lightweight markers: `[A]`, `[B]`, `[1000]`, `[R]`;
 - Lets you assign a different **neural voice** to **each role (A–O; A–D enabled by default, up to 15)**, each with its own rate, volume and pitch;
@@ -76,12 +78,13 @@ A desktop application that turns marker-based text scripts into multi-speaker au
 | Auto-update | Silent check after launch, or manual check anytime; a confirmation dialog appears for new versions (per-version skip supported); Simplified-Chinese systems probe GitCode first, others GitHub first (two-way fallback) |
 | Offline engine | Optional neural TTS via bundled Piper: download one curated model per language from a 53-language catalog and synthesize fully offline; three strategies — online first (default) / online only / offline only |
 | Cloud speech providers | Optionally connect Google Cloud TTS / iFlytek / Volcengine; configure credentials in **Settings → Cloud Speech Services** and test the connection with one click; enabled voices appear in the voice dropdowns (hidden in offline-only mode) (v2.0.8) |
-| Tone tags | Six tone markers `[happy]`/`[sad]`/`[angry]`/`[gentle]`/`[excited]`/`[calm]` … `[/tone]`, applied on top of the role's parameters; works with every engine and can be nested (v2.0.8) |
+| Azure Speech engine | Replace the default Edge online engine + voice catalog with your own Azure Speech subscription (**Settings → Cloud Speech Services**); 31 global + 3 China (21Vianet) regions auto-resolve to `*.tts.speech.azure.cn`; live `voices/list` with `StyleList`; one-click connection test (v2.0.10) |
+| Tone tags | Six tone markers `[happy]`/`[sad]`/`[angry]`/`[gentle]`/`[excited]`/`[calm]` … `[/tone]`, applied on top of the role's parameters; works with every engine and can be nested; rendered natively as Azure SSML `<mstts:express-as>` when the voice's `StyleList` supports the style (v2.0.8 / v2.0.10) |
 | Diagnostics | **Help → Diagnostics** collects version / platform / binary paths / cache usage / downloaded models in one click, handy for reporting issues (v2.0.7) |
 
 ### 1.2 Important Notes
 
-- **Online by default, offline optional**: the built-in voices come from Microsoft's online Edge speech service and need internet access. The bundled Piper offline engine can also synthesize entirely offline with downloaded models (**Settings → Offline Engine**, see [5.4](#54-offline-engine-piper-models)); for offline models rate and volume apply, pitch is ignored.
+- **Online by default, offline optional**: the built-in voices come from Microsoft's online Edge speech service and need internet access. You can replace this default online engine with **Azure Speech** (**Settings → Cloud Speech Services**, see [5.6](#56-azure-speech-service)) using your own subscription key — including Azure China (21Vianet) regions. The bundled Piper offline engine can also synthesize entirely offline with downloaded models (**Settings → Offline Engine**, see [5.4](#54-offline-engine-piper-models)); for offline models rate and volume apply, pitch is ignored.
 - This app is an **independent client** and is not affiliated with, sponsored by, or endorsed by Microsoft.
 - Please use the generated speech lawfully and respect the reasonable limits of voice and content use.
 
@@ -304,6 +307,27 @@ Open the dialog from the menu bar: **Settings → Cloud Speech Services...**. In
 Once enabled and configured, the provider's voices appear in their own group in each role's voice dropdown (voice ids are prefixed `google:` / `xfyun:` / `volc:`), sharing the same segment-synthesis pipeline and disk cache as Edge / Piper voices; paid-API failures are retried up to 3 times. Cloud voices are hidden when the offline strategy is set to "Offline only".
 
 Security note: credentials are encrypted at rest via Electron `safeStorage` (the OS keychain) before being written to disk; when `safeStorage` is unavailable it falls back to plaintext, and a failed decrypt is treated as a historical-plaintext migration. The enable switches themselves are kept as plaintext booleans.
+
+### 5.6 Azure Speech Service
+
+Azure Speech is an optional **replacement for the default online engine**. Unlike the Google / iFlytek / Volcengine providers (which add an extra voice group to each role's dropdown), enabling Azure switches the *default* online provider and the *default* voice catalog from Edge to Azure — the Edge engine and its voices are no longer used while Azure is enabled. When Azure is not configured, everything stays on the Edge default, unchanged.
+
+Open the dialog from the menu bar: **Settings → Cloud Speech Services...**. The **Azure** section sits at the top of the dialog:
+
+- Toggle **Enable Azure** on;
+- Pick a **region** from the dropdown (31 global regions, plus three Azure China / 21Vianet regions: `chinaeast2`, `chinanorth2`, `chinanorth3`), or fill in a **custom endpoint** instead (which takes precedence over the region);
+- Paste your **subscription key** — the field is a password input with a show/hide toggle;
+- Click **Test connection** — it fetches the voice list via `voices/list` and performs a micro synthesis of `你好` to validate the key end-to-end.
+
+Azure is considered enabled only when **Enable is on, the subscription key is non-empty, and a region or custom endpoint is provided** (`isAzureEnabled()`). Closing the dialog refreshes the main voice list, which switches to the live Azure catalog — each voice carries its `StyleList`, used to decide whether a tone can be rendered natively (see below). If the Azure voice list fails to load, the app falls back to the Edge list (the two share `ShortName`, so existing role selections keep working).
+
+Notes:
+
+- **Azure China (21Vianet) sovereign cloud**: any region id starting with `china` automatically resolves to the sovereign `*.tts.speech.azure.cn` domain — for example `chinaeast2` → `https://chinaeast2.tts.speech.azure.cn`. The auth header (`Ocp-Apim-Subscription-Key`) and the REST paths are identical to the global cloud. A custom endpoint always overrides the auto-resolved one. The subscription key is region-bound, so use the key issued for the region you selected.
+- **Native tone rendering**: when Azure is active, the six tone tags (`[happy]`, `[sad]`, `[angry]`, `[gentle]`, `[excited]`, `[calm]`) render natively as SSML `<mstts:express-as style="...">` (`cheerful` / `sad` / `angry` / `gentle` / `excited` / `calm`) **only if the selected voice advertises that style in its `StyleList`**; otherwise the tone falls back to the rate/volume/pitch offset (`applyTone`), so a voice that cannot express a tone still reads it with a non-neutral delivery instead of going flat.
+- **Credentials**: only the subscription key is encrypted at rest via Electron `safeStorage` (the OS keychain); the enable flag, region and custom endpoint stay as plaintext. When `safeStorage` is unavailable it falls back to plaintext, and a failed decrypt is treated as a historical-plaintext migration (the same scheme as the cloud-provider credentials in v2.0.9).
+- **Reliability & caching**: Azure synthesis shares the same segment pipeline, is retried up to 3 times on failure (the same `CLOUD_MAX_ATTEMPTS` cap as the paid cloud APIs), and uses a separate `azure` cache-key dimension so its segments are isolated from the Edge cache. A tone dimension is appended to the cache key only when a tone is present, so existing Edge / Piper cache keys are unchanged — no cache invalidation on upgrade.
+- **Fallback & offline**: an Azure synthesis failure falls back to a downloaded Piper model when the offline strategy is **Online first** (the default); in **Online only** the error surfaces directly. In **Offline only** mode the voice dropdowns switch to downloaded Piper models and Azure voices are hidden (text never leaves the machine), exactly as with Edge and the cloud providers.
 
 ---
 
@@ -572,13 +596,13 @@ Also note the LRC role prefix uses full-width 【A】 instead of `<A>`, because 
 
 A–D are enabled by default. Click "Add Role" in the Voice Settings panel to enable E, F, … up to 15 roles (A–O); the button is disabled with a hint once the cap is reached. Click "Remove Role" to remove an added role (the default A–D cannot be removed). New roles show up in the editor toolbar ("More Roles" dropdown) and in the marker syntax; their settings and the enabled set persist across restarts. Loading a config that contains E–O also auto-expands to those roles.
 
-**Q13: Are my cloud-provider credentials secure?**
+**Q13: Are my cloud / Azure credentials secure?**
 
-Credentials entered in Settings → Cloud Speech Services are encrypted at rest via Electron `safeStorage` (the OS keychain) before being written to disk — they never appear in plaintext in config files; only the enable switches are kept as plaintext booleans. When `safeStorage` is unsupported it falls back to plaintext, and a failed decrypt is treated as a historical-plaintext migration.
+Credentials entered in Settings → Cloud Speech Services are encrypted at rest via Electron `safeStorage` (the OS keychain) before being written to disk — they never appear in plaintext in config files; only the enable switches are kept as plaintext booleans. The Azure subscription key is encrypted the same way; only the Azure enable flag / region / custom endpoint stay as plaintext. When `safeStorage` is unsupported it falls back to plaintext, and a failed decrypt is treated as a historical-plaintext migration.
 
 **Q14: How do tone tags work?**
 
-Mark a span of text with `[happy]`, `[sad]`, `[angry]`, `[gentle]`, `[excited]`, or `[calm]`, and close it with `[/tone]` (without a close tag it continues to the next tone tag or end of text). The tone is folded into rate / volume / pitch offsets applied on top of the current role's parameters, and works with every engine (Edge / Piper / cloud providers). You can also use the tone picker + "Insert tone" button in the editor toolbar.
+Mark a span of text with `[happy]`, `[sad]`, `[angry]`, `[gentle]`, `[excited]`, or `[calm]`, and close it with `[/tone]` (without a close tag it continues to the next tone tag or end of text). The tone is folded into rate / volume / pitch offsets applied on top of the current role's parameters, and works with every engine (Edge / Piper / cloud providers). On Azure, when the selected voice advertises the matching style in its `StyleList`, the tone renders natively as SSML `<mstts:express-as>` (`cheerful` / `sad` / `angry` / `gentle` / `excited` / `calm`); otherwise it falls back to the prosody offset, so the delivery never goes flat/neutral. You can also use the tone picker + "Insert tone" button in the editor toolbar.
 
 ---
 
@@ -594,6 +618,7 @@ Mark a span of text with `[happy]`, `[sad]`, `[angry]`, `[gentle]`, `[excited]`,
 | Lyrics/subtitles out of sync with audio | The player cached an old subtitle file, or its lyrics engine is buggy | Fully quit and reopen the player; or cross-check with a standard player (NetEase Cloud Music, VLC, etc.) |
 | Menus switch back to the system language | Locale preference reset / first launch | Re-pick it in the Language menu; the choice persists |
 | Cloud voices don't show / "credentials not configured" | Not enabled in Settings → Cloud Speech Services, or credentials failed the connection test; or you're in "Offline only" mode | Enable the provider, verify credentials and click Test Connection; make sure the offline strategy is not "Offline only" |
+| Azure voices don't show / Azure synthesis fails | Azure not enabled in Settings → Cloud Speech Services, or the key + region/endpoint failed the connection test; or you're in "Offline only" mode | Enable Azure, verify the key and region/endpoint and click Test connection; make sure the offline strategy is not "Offline only" |
 | Need environment info to report an issue | — | Open Help → Diagnostics to copy version / platform / binary paths / cache / model list in one click |
 
 ---
@@ -603,7 +628,7 @@ Mark a span of text with `[happy]`, `[sad]`, `[angry]`, `[gentle]`, `[excited]`,
 ## 15. Project Structure
 
 ```
-edge_tts_roles_electron/
+tts_multivoice_audio_generator/
 ├── src/
 │   ├── main/                 Electron main process
 │   │   ├── index.ts          App lifecycle, main window, startup init
@@ -612,8 +637,9 @@ edge_tts_roles_electron/
 │   │   ├── tts/              TTS submodules
 │   │   │   ├── provider/             TTS provider abstraction (interface + edgeTtsProvider / piperProvider)
 │   │   │   ├── cloud/                Cloud TTS providers (google / xfyun / volc providers + catalogs + proxy)
+│   │   │   ├── azure/                Azure Speech provider (replaces the Edge default when enabled) + catalog + endpoint resolution
 │   │   │   ├── piper/                Piper offline engine (catalog / locate / model management)
-│   │   │   ├── voiceCatalog.ts       Voice list caching (aggregates Edge + cloud + Piper)
+│   │   │   ├── voiceCatalog.ts       Edge voice list cache (fetch once, process-cached); Azure voices/list is fetched live in ttsService when Azure is enabled
 │   │   │   ├── segmentCache.ts       Segment PCM disk cache (resume/LRU, versioned keys v3)
 │   │   │   └── segmentSynthesizer.ts Per-segment streaming synthesis, retries, watchdog, integrity checks
 │   │   ├── subtitles.ts      Subtitle generation (LRC/SRT, aligned by PCM sample counting)
@@ -625,7 +651,7 @@ edge_tts_roles_electron/
 │   │   ├── updatePrompt.ts   "Skip this version" decision (pure function, unit-testable)
 │   │   ├── updateFeed.ts     Feed probing (pure logic, mockable for unit tests)
 │   │   ├── menu.ts           Localized application menu (File/Edit/Language/Settings/Help)
-│   │   └── settings.ts       Typed electron-store settings (role settings, active roles, cloud credentials, output, locale, agreement, skipped version, etc.)
+│   │   └── settings.ts       Typed electron-store settings (role settings, active roles, cloud / azure credentials, output, locale, agreement, skipped version, etc.)
 │   ├── preload/
 │   │   └── index.ts          contextBridge API exposed as window.api
 │   ├── renderer/             Vue 3 renderer
@@ -641,10 +667,11 @@ edge_tts_roles_electron/
 │       ├── types.ts          Request/response types and RendererApi contract
 │       ├── ipc.ts            IPC channel names (single source of truth)
 │       ├── textParser.ts     Marker parser (roles A–O + tone tags)
+│       ├── toneRender.ts     Tone → native SSML mapping + Azure SSML builder (Electron-free, unit-tested)
 │       ├── voiceGroups.ts    Voice grouping/sorting
 │       ├── voiceDisplay.ts   Localized voice display names
 │       └── i18n/             i18n core (index/buildLocaleNames/types) + 9 locale packs
-├── tests/                    vitest unit tests (17 files / 214 cases)
+├── tests/                    vitest unit tests (19 files / 243 cases)
 ├── e2e/                      Playwright + Electron UI automation (4 specs / 14 cases)
 ├── patches/                  patch-package patches (edge-tts-universal endpoint fix)
 ├── scripts/
@@ -711,7 +738,7 @@ npm run build        # typecheck + electron-vite build (output in out/)
 
 ### 18.1 Unit Tests (vitest)
 
-Tests use **vitest** 4.x with the config in `vitest.config.mts` (Node environment, pure-logic `tests/` only). Currently **17 test files, 214 tests**, all passing:
+Tests use **vitest** 4.x with the config in `vitest.config.mts` (Node environment, pure-logic `tests/` only). Currently **19 test files, 243 tests**, all passing:
 
 ```bash
 npm test
@@ -731,6 +758,8 @@ Coverage:
 | `tts/segmentCache` + `tts/segmentSynthesizer` | Segment cache key stability (incl. version prefix), backoff table ±20% jitter, stop interruption, inter-segment cooldown state machine, word-boundary spoken-tail alignment check |
 | `tts/piper/*` (piperModels / piperProvider / piperStrategy) | Model catalog validation, multi-speaker default speaker, offline-strategy source selection |
 | `tts/cloud/*` (googleProvider / xfyunProvider / volcProvider / proxy) | Request construction, catalog parsing, proxying and retries for the three cloud providers |
+| `toneRender` | Tone → Azure `style` mapping (`cheerful`/`sad`/`angry`/`gentle`/`excited`/`calm`), `StyleList` capability gating (falls back to `applyTone` when the style is unsupported), Azure SSML construction with XML escaping |
+| `tts/azure/*` (azureProvider) | Endpoint resolution (global `*.microsoft.com` vs. China `*.azure.cn`, custom-endpoint precedence) and Azure connection-test wiring |
 | `ttsService` | Synthesis pipeline orchestration and segment scheduling |
 | `updatePrompt` | Per-version persistence semantics of "skip this version"; manual checks ignoring the skip preference |
 | `updateFeed` | Simplified-Chinese locale → GitCode-first source order, GitHub-first elsewhere, two-way fallback (incl. HTML-page detection), dual-source failure, platform → latest*.yml mapping |
@@ -908,8 +937,8 @@ Each release prepends a section to `UPGRADE.md` / `UPGRADE_CN.md` (categorized: 
 
 | Resource | URL |
 | --- | --- |
-| Project homepage (AtomGit) | https://atomgit.com/pollybird/edge_tts_roles_electron |
-| GitHub mirror | https://github.com/pollybird/edge_tts_roles_electron |
+| Project homepage (AtomGit) | https://atomgit.com/pollybird/tts_multivoice_audio_generator |
+| GitHub mirror | https://github.com/pollybird/tts_multivoice_audio_generator |
 | Releases / downloads | Release pages on each platform |
 | Company website | https://www.tzzhy.cn/ |
 
@@ -926,7 +955,7 @@ Each release prepends a section to `UPGRADE.md` / `UPGRADE_CN.md` (categorized: 
 
 | Version | Highlights |
 | --- | --- |
-| v2.0.10 | Role cap raised from 4 to **15 (A–O)**, A–D still enabled by default; `RoleId`/constants/textParser/editor highlighting all cover A–O; Role Settings switched to a grid layout with "Add Role / Remove Role" buttons (disabled with a hint at the 15 cap); editor toolbar gains a "More Roles" dropdown to insert E–O; `activeRoleIds` and `roleSettings` persist across restarts; loading a config with E–O auto-expands the role list; i18n gains `roles.*`; new `tests/roleIds.test.ts`, unit tests up to 214 |
+| v2.0.10 | **Azure Speech** can replace the default Edge online engine + voice catalog (Settings → Cloud Speech Services; 31 global + 3 China/21Vianet regions auto-resolve to `*.tts.speech.azure.cn`, custom endpoint takes precedence; live `voices/list` with `StyleList`); six tone tags render natively as Azure SSML `<mstts:express-as>` when the voice's `StyleList` supports the style, otherwise falling back to prosody offsets; subscription key encrypted at rest via `safeStorage`; retries capped at 3 with an isolated `azure` cache dimension. Role cap raised from 4 to **15 (A–O)**, A–D still enabled by default; `RoleId`/constants/textParser/editor highlighting all cover A–O; Role Settings switched to a grid layout with "Add Role / Remove Role" buttons (disabled with a hint at the 15 cap); editor toolbar gains a "More Roles" dropdown to insert E–O; `activeRoleIds` and `roleSettings` persist across restarts; loading a config with E–O auto-expands the role list; i18n gains `roles.*`; new `tests/roleIds.test.ts` / `tests/toneRender.test.ts` / `tests/azureProvider.test.ts`, unit tests up to 243 |
 | v2.0.9 | Cloud-provider credentials are now encrypted at rest via Electron **`safeStorage` (OS keychain)** (transparent encrypt/decrypt in getSetting/setSetting; enable switches stay plaintext; falls back to plaintext when unavailable; a failed decrypt is treated as a historical-plaintext migration; empty strings are not encrypted); removed the accidentally-installed `build` dependency; **macOS artifacts changed from zip to dmg**, release workflow split into `build-linux-win` + `build-mac` jobs |
 | v2.0.8 | Added three cloud TTS providers (**Google / iFlytek / Volcengine**), configured via the **Settings → Cloud Speech Services** dialog (enable switch + fields + one-click connection test); enabled voices appear in role dropdowns as an optgroup (`google:`/`xfyun:`/`volc:` prefixes), sharing the synthesis pipeline and disk cache, paid-API failures retried up to 3 times, cloud voices hidden in offline-only mode; added **tone tags** `[happy][sad][angry][gentle][excited][calm]…[/tone]` (nestable, folded into prosody offsets applied on top of role settings and clamped to the slider range, works with every engine); editor toolbar gains a tone picker + insert-tone button with dedicated highlighting; Edge TTS endpoint migration fixed via patch-package; Windows installer self-signed code signing (SHA-256 + DigiCert RFC3161 timestamp) |
 | v2.0.7 | New **Help → Diagnostics** native dialog (version/platform/FFmpeg·Piper paths/eSpeak dir/cache usage/downloaded models, Copy button, localized in 9 languages); unified `EDGE_TTS_DEBUG=1` switch (per-segment synthesis source + sample count logging); Piper multi-speaker models default to `--speaker 0`; offline synthesis passes raw PCM straight through; new `scripts/sync-piper-catalog.mjs` (`--dry-run`/`--check`); hardened model downloads (`.part` + Range + mirror fallback + MD5/magic-number validation + resumable UI + cleanup on delete); `audioProcessor` split into a directory; new offline-strategy E2E specs and vitest cases |

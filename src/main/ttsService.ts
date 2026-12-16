@@ -7,6 +7,7 @@ import { parseText } from '../shared/textParser'
 import type { AudioExtras, GenerateRequest, PreviewRequest, VoiceInfo } from '../shared/types'
 import { applyTone } from '../shared/types'
 import { CLOUD_MAX_ATTEMPTS, createCloudSynth, parseCloudVoice } from './tts/cloud'
+import { createAzureSynth, getAzureConfig, getAzureVoices, isAzureEnabled } from './tts/azure'
 import {
   applyGain,
   concatenate,
@@ -52,8 +53,19 @@ export class TtsService {
   /** piper 二进制定位缓存：null=不可用，undefined=未探测（首次兜底时惰性执行） */
   private piperBin: string | null | undefined
 
-  /** 获取可用语音列表（带缓存） */
+  /**
+   * 获取可用语音列表（带缓存）。
+   * Azure 启用时切换为 Azure voices/list（含 StyleList，供原生语气判定）；
+   * 拉取失败时回退 Edge 列表（两者 ShortName 同源，不影响展示与选择）。
+   */
   async listVoices(): Promise<VoiceInfo[]> {
+    if (isAzureEnabled()) {
+      try {
+        return await getAzureVoices(getAzureConfig())
+      } catch {
+        // 列表拉取失败不阻断 UI：回退 Edge 列表，生成时再由重试/兜底处理
+      }
+    }
     return this.voices.list()
   }
 
@@ -106,6 +118,12 @@ export class TtsService {
         return
       }
 
+      // Azure 启用时一次性拉取音色风格表（进程内缓存），供逐段判定原生语气能力；
+      // 拉取失败回退空表 → 语气走 applyTone 数值偏移，不阻断生成。
+      const voiceStylesMap = isAzureEnabled()
+        ? await this.loadAzureVoiceStyles()
+        : new Map<string, string[]>()
+
       const audioSegments: StereoPcm[] = []
       // 字幕素材：语音段在旁白时间轴上的起止（样本计数推进，停顿/蜂鸣不产出 cue）
       const cueSources: SubtitleSource[] = []
@@ -122,12 +140,10 @@ export class TtsService {
         segIndex++
 
         if (seg.type === 'text') {
-          // 语气标签折算韵律偏移并叠加到角色设置（缓存键含折算后参数，自动隔离）
-          const settings = applyTone(
-            req.roleSettings[seg.role] ?? req.roleSettings.A,
-            seg.tone ?? null
-          )
-          if (!settings.voice) {
+          // 角色基础设置（未折叠语气）：是否把语气折算为韵律偏移，取决于所选引擎是否
+          // 支持原生情感（Azure 的 <mstts:express-as>）；不支持时才 applyTone 折叠。
+          const baseSettings = req.roleSettings[seg.role] ?? req.roleSettings.A
+          if (!baseSettings.voice) {
             this.sendError(win, kind, t('tts.roleNoVoice', { role: seg.role }))
             return
           }
@@ -147,6 +163,32 @@ export class TtsService {
               total: segments.length
             })
           )
+
+          // 引擎选择：云音色前缀优先级最高；其次 piper prefer；
+          // 否则在线默认——Azure 启用时用 Azure（替换 Edge），否则 Edge。
+          const cloudVoice = parseCloudVoice(baseSettings.voice)
+          const strategy = getSetting('piperFallback')
+          const azureActive = !cloudVoice && strategy !== 'prefer' && isAzureEnabled()
+          const maxAttempts = cloudVoice
+            ? CLOUD_MAX_ATTEMPTS
+            : azureActive
+              ? CLOUD_MAX_ATTEMPTS
+              : DEFAULT_MAX_ATTEMPTS
+
+          // 原生语气能力判定：仅 Azure 启用 + 该音色 StyleList 支持目标 style 时透传 tone，
+          // 由 Azure 用 SSML <mstts:express-as> 渲染；其余情况 applyTone 折叠为数值偏移。
+          const azureProvider = azureActive ? createAzureSynth() : null
+          const voiceStyles = azureActive ? voiceStylesMap.get(baseSettings.voice) : undefined
+          const supportsNative = !!(
+            azureProvider &&
+            seg.tone &&
+            azureProvider.supportsNativeTone(seg.tone, baseSettings.voice, voiceStyles)
+          )
+          const synthSettings = supportsNative
+            ? baseSettings
+            : applyTone(baseSettings, seg.tone ?? null)
+          const synthTone = supportsNative ? (seg.tone ?? null) : null
+
           const synthHooks = {
             onRetry: (attempt: number, reason: string) => {
               progress(
@@ -166,16 +208,11 @@ export class TtsService {
               )
             }
           }
-          // Piper 策略：fallback 在线优先（失败时单段离线兜底）；off 仅在线；
-          // prefer 仅离线——强制本地模型，失败不回退在线，避免违背用户预期把文本外发。
-          // 云音色（google:/xfyun:/volc: 前缀）优先级最高：付费 API 重试 3 次即可，
-          // 缓存键带完整音色 id（provider 维度），与 Edge/Piper 天然隔离。
-          const cloudVoice = parseCloudVoice(settings.voice)
-          const maxAttempts = cloudVoice ? CLOUD_MAX_ATTEMPTS : DEFAULT_MAX_ATTEMPTS
-          const strategy = getSetting('piperFallback')
+
           let pcm: StereoPcm | null
           let pcmSource = 'edge'
           if (cloudVoice) {
+            // 云音色（google:/xfyun:/volc:）：付费 API 重试 3 次，缓存键带完整音色 id
             const provider = createCloudSynth(cloudVoice.provider, cloudVoice.bareId)
             if (!provider) {
               throw new Error(t('cloud.notConfigured'))
@@ -185,26 +222,52 @@ export class TtsService {
               this.state,
               provider,
               CLOUD_MAX_ATTEMPTS,
-              settings.voice
-            ).synthesize(seg.text, settings, synthHooks)
+              baseSettings.voice
+            ).synthesize(seg.text, synthSettings, synthHooks)
             pcmSource = cloudVoice.provider
           } else if (strategy === 'prefer') {
-            const piper = this.tryCreatePiperSynth(settings.voice)
+            // 仅离线：强制本地模型，失败不回退在线
+            const piper = this.tryCreatePiperSynth(baseSettings.voice)
             if (!piper) {
               throw new Error(t('tts.piperUnavailable', { role: seg.role }))
             }
             progress(percent, t('tts.piperOffline', { role: seg.role }))
-            pcm = await piper.synthesize(seg.text, settings, synthHooks)
+            pcm = await piper.synthesize(seg.text, synthSettings, synthHooks)
             pcmSource = 'piper'
-          } else {
+          } else if (azureProvider) {
+            // Azure 在线默认：原生 tone 透传，重试 3 次，缓存键引擎维度 'azure' 与 Edge 隔离
             try {
-              pcm = await this.synth.synthesize(seg.text, settings, synthHooks)
+              pcm = await new SegmentSynthesizer(
+                this.cache,
+                this.state,
+                azureProvider,
+                CLOUD_MAX_ATTEMPTS,
+                'azure'
+              ).synthesize(seg.text, synthSettings, synthHooks, synthTone, voiceStyles)
+              pcmSource = 'azure'
             } catch (err) {
               const piper =
-                strategy === 'fallback' ? this.tryCreatePiperSynth(settings.voice) : null
+                strategy === 'fallback' ? this.tryCreatePiperSynth(baseSettings.voice) : null
               if (!piper) throw err
               progress(percent, t('tts.piperFallback', { role: seg.role }))
-              pcm = await piper.synthesize(seg.text, settings)
+              // 兜底走 Piper：语气按 applyTone 折叠（Piper 不支持原生情感）
+              pcm = await piper.synthesize(
+                seg.text,
+                applyTone(baseSettings, seg.tone ?? null),
+                synthHooks
+              )
+              pcmSource = 'piper'
+            }
+          } else {
+            // Edge 在线默认
+            try {
+              pcm = await this.synth.synthesize(seg.text, synthSettings, synthHooks)
+            } catch (err) {
+              const piper =
+                strategy === 'fallback' ? this.tryCreatePiperSynth(baseSettings.voice) : null
+              if (!piper) throw err
+              progress(percent, t('tts.piperFallback', { role: seg.role }))
+              pcm = await piper.synthesize(seg.text, synthSettings, synthHooks)
               pcmSource = 'piper'
             }
           }
@@ -382,6 +445,23 @@ export class TtsService {
     parts.push(body)
     if (extras.outro.path) parts.push(await loadTrack(extras.outro.path, extras.outro.volume))
     return { pcm: concatenate(parts), introSamples }
+  }
+
+  /**
+   * 拉取 Azure 音色的原生风格表（shortName → StyleList），供逐段判定原生语气能力。
+   * 列表已在 azureCatalog 进程内缓存；任何失败都返回空表（语气回退 applyTone），不阻断生成。
+   */
+  private async loadAzureVoiceStyles(): Promise<Map<string, string[]>> {
+    const map = new Map<string, string[]>()
+    try {
+      const voices = await getAzureVoices(getAzureConfig())
+      for (const v of voices) {
+        if (v.styles && v.styles.length > 0) map.set(v.shortName, v.styles)
+      }
+    } catch {
+      // 拉取失败：空表 → 语气走 applyTone 数值偏移，生成仍可继续
+    }
+    return map
   }
 
   /**

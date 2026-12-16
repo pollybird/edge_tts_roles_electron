@@ -38,6 +38,8 @@ export const IpcChannels = {
   // 云服务商（Google/讯飞/火山引擎；音色清单 + 凭据连接测试）
   cloudVoices: 'cloud:voices',
   cloudTest: 'cloud:test',
+  // Azure 语音服务（凭据连接测试；音色清单走 listVoices，启用时服务端自动切换）
+  azureTest: 'azure:test',
   openExternal: 'shell:openExternal',
   // send（主 → 渲染，事件推送）
   progress: 'tts:progress',

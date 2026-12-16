@@ -1,23 +1,25 @@
-# edge-tts-roles
+# TTS 多角色音频生成器
 
-**Edge-TTS 多角色音频生成器**——基于在线微软 Edge TTS 语音服务，将带标记的文本脚本转换为多人配音音频的桌面应用。基于 Electron + Vue 3 + TypeScript 构建。
+**TTS 多角色音频生成器**——基于在线微软 Edge TTS 语音服务，将带标记的文本脚本转换为多人配音音频的桌面应用。基于 Electron + Vue 3 + TypeScript 构建。
 
-[![GitHub stars](https://img.shields.io/github/stars/pollybird/edge_tts_roles_electron)](https://github.com/pollybird/edge_tts_roles_electron/stargazers)
-[![license](https://img.shields.io/github/license/pollybird/edge_tts_roles_electron)](./LICENSE)
-[![release](https://img.shields.io/github/v/release/pollybird/edge_tts_roles_electron)](https://github.com/pollybird/edge_tts_roles_electron/releases/latest)
-[![ci](https://img.shields.io/github/actions/workflow/status/pollybird/edge_tts_roles_electron/ci.yml?label=ci)](https://github.com/pollybird/edge_tts_roles_electron/actions)
+[![GitHub stars](https://img.shields.io/github/stars/pollybird/tts_multivoice_audio_generator)](https://github.com/pollybird/tts_multivoice_audio_generator/stargazers)
+[![license](https://img.shields.io/github/license/pollybird/tts_multivoice_audio_generator)](./LICENSE)
+[![release](https://img.shields.io/github/v/release/pollybird/tts_multivoice_audio_generator)](https://github.com/pollybird/tts_multivoice_audio_generator/releases/latest)
+[![ci](https://img.shields.io/github/actions/workflow/status/pollybird/tts_multivoice_audio_generator/ci.yml?label=ci)](https://github.com/pollybird/tts_multivoice_audio_generator/actions)
 
 [English](./README.md) | 简体中文
+
+> **更名说明（2026 年 12 月）：** 本项目原界面名为 **Edge-TTS 多角色音频生成器**，仓库原名为 `edge_tts_roles_electron`。现更名为 **TTS 多角色音频生成器**（仓库 `tts_multivoice_audio_generator`），以更准确地反映其支持多种语音引擎——不仅是微软 Edge，还包括 Azure、离线 Piper 引擎以及 Google / 讯飞 / 火山等云服务商。GitHub 旧地址会自动重定向，原有链接继续有效。内部标识刻意保持不变：npm 包名与安装包文件名仍为 `edge-tts-roles`，已安装用户的自动更新不受影响，**无需重装**。
 
 > 如果这个项目对你有帮助，请在 GitHub 上 ⭐ **点个 Star**——你的支持是项目持续维护的动力。
 
 只需在纯文本脚本中使用轻量标记（`[A]`、`[B]`、`[1000]`、`[R]`），为各角色（A–O，最多 15 个）分别指定不同的神经网络发音人，应用即可逐段合成语音，拼接停顿与蜂鸣声，并可选择性混入前奏 / 尾声 / 背景音乐，最终导出 WAV / MP3 / OGG / FLAC 音频文件，并可同步导出与音频样本级对齐的 LRC / SRT 字幕。
 
-> 语音合成默认使用微软 Edge 在线语音服务；另可在「设置」中启用可选的离线引擎（Piper）与三家自带凭据的云服务商（Google Cloud Text-to-Speech、科大讯飞、火山引擎）。
+> 语音合成默认使用微软 Edge 在线语音服务。你可以在「设置 → 语音服务商」中接入 **Azure 语音服务**（自带密钥，支持 Azure 中国区 / 21Vianet 区域）来替换默认在线引擎；另可启用可选的离线引擎（Piper）与三家自带凭据的云服务商（Google Cloud Text-to-Speech、科大讯飞、火山引擎）。
 
 ## 产品截图
 
-![Edge-TTS 多角色音频生成器](./docs/screenshot.png)
+![TTS 多角色音频生成器](./docs/screenshot.png)
 
 ## 功能特性
 
@@ -28,7 +30,8 @@
 - **长文本可靠生成**——网络中断时每个片段自动重试（最多 15 次），内置连接空闲看门狗与自适应退避；已完成片段写入磁盘缓存，失败后重新生成可从断点续跑。合成完整性三重校验（流收尾信号、宣告终点与实际时长交叉验证、逐词文本与源文本尾部对齐）确保服务端提前收尾的截断片段不会被落盘缓存。
 - **离线引擎（v2.0.6）**——通过内置的 [Piper](https://github.com/rhasspy/piper) 运行时进行神经网络语音合成：从 53 种语言的精选模型目录（**设置 → 离线引擎设置**）按需下载模型即可完全离线合成。**在线优先**（默认）在网络持续失败时逐段回退到已下载的本地模型，**仅在线**彻底停用离线引擎，**仅离线**则发音人列表切换为已下载模型且全程不访问网络。
 - **云语音服务商（v2.0.8）**——自带凭据接入 **Google Cloud Text-to-Speech**、**科大讯飞**与**火山引擎**（**设置 → 语音服务商**，支持一键连接测试）。启用的服务商音色以独立分组进入发音人下拉；合成共享同一缓存/字幕管线，**仅离线**模式下云音色隐藏，文本不出本机。
-- **语气标签（v2.0.8）**——六种语气标记（`[happy]`、`[sad]`、`[angry]`、`[gentle]`、`[excited]`、`[calm]`）配合闭合标签，对所围文本叠加语速/音量/音调偏移；偏移叠加在角色设置之上，对所有引擎通用；编辑器可对选中文本两端包裹或直接插入成对标签。
+- **Azure 语音引擎（v2.0.10）**——在「设置 → 语音服务商」中填入你的 Azure 语音订阅密钥，即可替换默认的 Edge 在线引擎与音色目录（音色经 Azure `voices/list` 接口实时拉取，每个音色附带其 `StyleList`）。支持 31 个全球区域，外加三个 Azure 中国区（21Vianet）区域——`chinaeast2`、`chinanorth2`、`chinanorth3`——它们会自动解析到独立的 `*.tts.speech.azure.cn` 主权云域名（自定义端点优先）。一键「测试连接」可端到端验证密钥；未配置 Azure 时，默认仍使用 Edge 引擎，行为不变。
+- **语气标签（v2.0.8）**——六种语气标记（`[happy]`、`[sad]`、`[angry]`、`[gentle]`、`[excited]`、`[calm]`）配合闭合标签，对所围文本叠加语速/音量/音调偏移；偏移叠加在角色设置之上，对所有引擎通用；编辑器可对选中文本两端包裹或直接插入成对标签。在 `StyleList` 声明了对应风格的 Azure 音色上，六种语气会以 SSML `<mstts:express-as>` 原生渲染（`cheerful` / `sad` / `angry` / `gentle` / `excited` / `calm`）；否则回退为语速/音量/音调偏移。
 - **字幕同步生成（v2.0.5）**——导出音频的同时生成 LRC / SRT 字幕，时间戳与输出音频样本级对齐；LRC 角色以全角【A】前缀标注（SRT 为 `[A]` 前缀），前奏 / 尾声自动偏移。
 - **附加音频（v2.0.0）**——可选择本地音频文件作为**前奏**、**尾声**和**背景音乐**，每路支持独立的 0–100% 音量调节；背景音乐自动循环铺满整段语音。
 - **即时试听**——导出前可在内置播放器中试听全部文本或仅试听选中文本（试听同样包含附加音频混音）。

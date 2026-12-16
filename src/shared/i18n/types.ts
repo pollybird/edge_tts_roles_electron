@@ -40,6 +40,8 @@ export interface Messages {
   tts: Record<string, string>
   piper: Record<string, string>
   cloud: Record<string, string>
+  /** Azure 语音服务配置（设置 → 语音服务商 对话框的 Azure 区块） */
+  azure: Record<string, string>
   /** 语气显示名（editor 工具栏的语气下拉） */
   tones: Record<string, string>
   dialog: Record<string, string>

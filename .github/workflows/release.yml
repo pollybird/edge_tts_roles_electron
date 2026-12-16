@@ -161,7 +161,7 @@ jobs:
       - name: Push tag to GitCode
         if: env.GITCODE_TOKEN != ''
         run: |
-          git remote add gitcode "https://pollybird:${GITCODE_TOKEN}@gitcode.com/pollybird/edge_tts_roles_electron.git"
+          git remote add gitcode "https://pollybird:${GITCODE_TOKEN}@gitcode.com/pollybird/tts_multivoice_audio_generator.git"
           git push gitcode "HEAD:refs/tags/${RELEASE_TAG}"
 
       - name: Upload all assets to GitCode Release

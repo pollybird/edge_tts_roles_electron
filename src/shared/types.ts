@@ -135,12 +135,14 @@ export function createDefaultAudioExtras(): AudioExtras {
   }
 }
 
-/** Edge TTS 语音列表条目 */
+/** Edge TTS / Azure TTS 语音列表条目（两者 ShortName 同源） */
 export interface VoiceInfo {
   shortName: string
   friendlyName: string
   locale: string
   gender: string
+  /** 该音色支持的原生情感风格（仅 Azure voices/list 返回；Edge 缺省） */
+  styles?: string[]
 }
 
 export interface GenerateRequest {
@@ -242,6 +244,8 @@ export interface RendererApi {
   openExternal(url: string): Promise<void>
   /** 云服务商连接测试：以首个目录音色做一次微型合成，丢弃音频，返回成功/失败原因 */
   cloudTest(provider: CloudProviderId): Promise<CloudTestResult>
+  /** Azure 连接测试：拉取音色列表 + 用首音色微型合成，返回成功/失败原因 */
+  azureTest(): Promise<CloudTestResult>
 }
 
 /** Piper 策略：fallback 在线优先（默认，失败时离线兜底）/ off 仅在线 / prefer 仅离线（发音人限已下载的离线模型） */
@@ -321,6 +325,59 @@ export function createDefaultCloudProviders(): CloudProvidersSettings {
     xfyun: { enabled: false, appId: '', apiKey: '', apiSecret: '' },
     volc: { enabled: false, appId: '', apiKey: '' }
   }
+}
+
+/** Azure 常用区域（id 为端点前缀，label 为展示名）；用户也可填自定义端点 */
+export const AZURE_REGIONS: readonly { id: string; label: string }[] = [
+  { id: 'eastus', label: 'East US' },
+  { id: 'eastus2', label: 'East US 2' },
+  { id: 'westus', label: 'West US' },
+  { id: 'westus2', label: 'West US 2' },
+  { id: 'westus3', label: 'West US 3' },
+  { id: 'centralus', label: 'Central US' },
+  { id: 'southcentralus', label: 'South Central US' },
+  { id: 'canadacentral', label: 'Canada Central' },
+  { id: 'brazilsouth', label: 'Brazil South' },
+  { id: 'northeurope', label: 'North Europe' },
+  { id: 'westeurope', label: 'West Europe' },
+  { id: 'francecentral', label: 'France Central' },
+  { id: 'germanywestcentral', label: 'Germany West Central' },
+  { id: 'norwayeast', label: 'Norway East' },
+  { id: 'italynorth', label: 'Italy North' },
+  { id: 'spaincentral', label: 'Spain Central' },
+  { id: 'polandcentral', label: 'Poland Central' },
+  { id: 'swedencentral', label: 'Sweden Central' },
+  { id: 'switzerlandnorth', label: 'Switzerland North' },
+  { id: 'uksouth', label: 'UK South' },
+  { id: 'uaenorth', label: 'UAE North' },
+  { id: 'southafricanorth', label: 'South Africa North' },
+  { id: 'centralindia', label: 'Central India' },
+  { id: 'japaneast', label: 'Japan East' },
+  { id: 'japanwest', label: 'Japan West' },
+  { id: 'koreacentral', label: 'Korea Central' },
+  { id: 'southeastasia', label: 'Southeast Asia' },
+  { id: 'chinaeast2', label: 'China East 2' },
+  { id: 'chinanorth2', label: 'China North 2' },
+  { id: 'chinanorth3', label: 'China North 3' },
+  { id: 'eastasia', label: 'East Asia' },
+  { id: 'australiaeast', label: 'Australia East' },
+  { id: 'australiasoutheast', label: 'Australia Southeast' },
+  { id: 'qatarcentral', label: 'Qatar Central' }
+]
+
+/** Azure TTS 凭据配置（启用后替换默认 Edge 在线引擎与发音人列表） */
+export interface AzureSettings {
+  enabled: boolean
+  /** 区域 id（如 eastus）；为空时必须提供自定义 endpoint */
+  region: string
+  /** 自定义子域端点（优先于 region），如 https://myres.cognitiveservices.azure.com */
+  endpoint: string
+  /** 订阅密钥（经 safeStorage 加密后落盘） */
+  subscriptionKey: string
+}
+
+export function createDefaultAzureSettings(): AzureSettings {
+  return { enabled: false, region: 'eastus', endpoint: '', subscriptionKey: '' }
 }
 
 /** cloudVoices IPC 返回：某服务商未启用/未配置时为 null（下拉不显示该分组） */

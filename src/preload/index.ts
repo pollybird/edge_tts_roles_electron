@@ -109,6 +109,9 @@ const api = {
   cloudTest: (provider: CloudProviderId): Promise<CloudTestResult> =>
     ipcRenderer.invoke(IpcChannels.cloudTest, { provider }),
 
+  // Azure 语音服务：凭据连接测试（音色清单走 listVoices，启用时服务端自动切换）
+  azureTest: (): Promise<CloudTestResult> => ipcRenderer.invoke(IpcChannels.azureTest),
+
   // 外部链接（主进程 https 白名单校验后经 shell.openExternal 打开系统浏览器）
   openExternal: (url: string): Promise<void> => ipcRenderer.invoke(IpcChannels.openExternal, url),
 

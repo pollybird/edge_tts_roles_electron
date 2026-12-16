@@ -12,7 +12,7 @@
  * 环境变量：
  *   GITCODE_TOKEN      必填，GitCode 私人令牌（Authorization: Bearer）
  *   GITCODE_OWNER      默认 pollybird
- *   GITCODE_REPO       默认 edge_tts_roles_electron
+ *   GITCODE_REPO       默认 tts_multivoice_audio_generator
  *   GITCODE_TAG        默认 v + package.json 的 version
  *   DIST_DIR           默认 dist
  *   GITCODE_NOTES_FILE 可选，创建 Release 时使用的发布说明文件（UTF-8）
@@ -31,7 +31,7 @@ if (!token) {
 }
 
 const owner = process.env.GITCODE_OWNER ?? 'pollybird'
-const repo = process.env.GITCODE_REPO ?? 'edge_tts_roles_electron'
+const repo = process.env.GITCODE_REPO ?? 'tts_multivoice_audio_generator'
 const pkg = JSON.parse(readFileSync(join(root, 'package.json'), 'utf-8'))
 const tag = process.env.GITCODE_TAG ?? `v${pkg.version}`
 const distDir = process.env.DIST_DIR ?? join(root, 'dist')

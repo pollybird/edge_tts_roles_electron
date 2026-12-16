@@ -23,6 +23,7 @@ import { getSetting, setSetting } from './settings'
 import type { SettingsSchema } from './settings'
 import { ttsService } from './ttsService'
 import { getCloudVoices, testCloudProvider } from './tts/cloud'
+import { testAzureConnection } from './tts/azure'
 import { PIPER_VOICES } from './tts/piper/models'
 import { locatePiperBinary } from './tts/piper/locate'
 
@@ -173,12 +174,18 @@ export function registerIpcHandlers(getWindow: () => BrowserWindow | null): void
     }
   )
 
+  // Azure 连接测试：拉取音色列表 + 用首音色做一次微型合成（渲染层先 setSetting 持久化凭据）
+  ipcMain.handle(IpcChannels.azureTest, async (): Promise<CloudTestResult> => {
+    return testAzureConnection()
+  })
+
   // 打开外部链接：仅允许白名单内 https 控制台地址（防任意 URL 注入 shell.openExternal）
   const EXTERNAL_URL_ALLOWLIST = new Set([
     'console.cloud.google.com',
     'console.xfyun.cn',
     'www.xfyun.cn',
-    'console.volcengine.com'
+    'console.volcengine.com',
+    'portal.azure.com'
   ])
   ipcMain.handle(IpcChannels.openExternal, (_e, rawUrl: string): Promise<void> => {
     let url: URL

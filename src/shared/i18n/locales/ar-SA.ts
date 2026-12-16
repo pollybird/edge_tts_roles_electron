@@ -40,7 +40,7 @@ const arSA: LocalePack = {
 
   messages: {
     app: {
-      title: 'مولد الصوت متعدد الأصوات Edge-TTS',
+      title: 'مولد الصوت متعدد الأصوات TTS',
       proxyMode: 'وكيل الشبكة',
       proxyDirect: 'اتصال مباشر بالإنترنت',
       proxySystem: 'استخدام وكيل النظام',
@@ -321,6 +321,21 @@ const arSA: LocalePack = {
       volcFailed: 'فشل تركيب كلام Volcengine: {msg}'
     },
 
+    azure: {
+      sectionTitle: 'Azure Speech Service',
+      enabled: 'Azure Speech Service',
+      region: 'المنطقة',
+      customEndpoint: 'نهاية مخصصة (اختياري)',
+      subscriptionKey: 'مفتاح الاشتراك',
+      endpointPlaceholder: 'https://<المورد>.cognitiveservices.azure.com',
+      switchNote:
+        'عند التفعيل، ينتقل المحرك الافتراضي عبر الإنترنت من Edge-TTS إلى Azure: تأتي قائمة الأصوات من Azure، ويتم عرض علامات النبرة ([happy] و[sad] وغيرها) باستخدام مشاعر SSML الأصلية في Azure بدلاً من إزاحات الإيقاع.',
+      helpAzure:
+        '1. سجّل الدخول إلى بوابة Azure وأنشئ مورد Speech (أو استخدم موردًا موجودًا).\n2. في صفحة نظرة عامة على المورد، انسخ المنطقة (مثل eastus) وأحد المفاتيح.\n3. الصق المفتاح في حقل مفتاح الاشتراك أعلاه واختر المنطقة المطابقة.\n4. انقر على «اختبار الاتصال»؛ وبعد التأكد من نجاحه، تنتقل قائمة الأصوات إلى أصوات Azure.',
+      notConfigured: 'لم يتم تكوين Azure. فعّله وأدخل مفتاح الاشتراك في الإعدادات → خدمات الصوت.',
+      failed: 'فشل توليف الصوت في Azure: {msg}'
+    },
+
     dialog: {
       ok: 'موافق',
       textFilter: 'ملفات النص',
@@ -334,7 +349,7 @@ const arSA: LocalePack = {
 
     help: {
       title: 'مساعدة',
-      message: 'مولد الصوت متعدد الأصوات Edge-TTS — مساعدة',
+      message: 'مولد الصوت متعدد الأصوات TTS — مساعدة',
       body:
         '1. العلامات\n' +
         '[A]...[O]  تبديل المتحدث (الافتراضي A-D؛ انقر "إضافة دور" على اليمين للتوسيع حتى 15؛ حدد صوتاً لكل دور أولاً)\n' +
@@ -357,7 +372,7 @@ const arSA: LocalePack = {
       title: 'اتفاقية المستخدم',
       message: 'اتفاقية المستخدم',
       body:
-        'مرحباً بك في مولد الصوت متعدد الأصوات Edge-TTS ("البرنامج"). ' +
+        'مرحباً بك في مولد الصوت متعدد الأصوات TTS ("البرنامج"). ' +
         'الرجاء قراءة هذه الاتفاقية قبل الاستخدام:\n\n' +
         '1. يُقدم البرنامج للدراسة والبحث وإنتاج الصوت الشخصي القانوني فقط. ' +
         'لا تستخدمه لإنشاء أي شيء غير قانوني أو مخالف أو ضد النظام العام.\n' +
@@ -375,7 +390,7 @@ const arSA: LocalePack = {
 
     about: {
       title: 'حول',
-      message: 'مولد الصوت متعدد الأصوات Edge-TTS',
+      message: 'مولد الصوت متعدد الأصوات TTS',
       version: 'الإصدار: {version}',
       tech: 'مبني باستخدام Electron + Vue 3. الأصوات مقدمة من Microsoft Edge TTS.',
       copyright: 'Copyright © 2026 Taizhou Jiangyan Zhongyu Information Technology Co., Ltd.',

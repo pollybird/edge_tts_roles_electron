@@ -99,4 +99,4 @@ npmRebuild: false
 publish:
   provider: github
   owner: pollybird
-  repo: edge_tts_roles_electron
+  repo: tts_multivoice_audio_generator

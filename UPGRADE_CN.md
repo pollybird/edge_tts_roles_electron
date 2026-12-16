@@ -1,5 +1,7 @@
 # 更新日志
 
+> **更名说明（2026 年 12 月）：** 本项目已由 **Edge-TTS 多角色音频生成器** 更名为 **TTS 多角色音频生成器**，仓库由 `edge_tts_roles_electron` 更名为 `tts_multivoice_audio_generator`。仅项目 / 界面显示名与仓库名变更，默认引擎仍是微软 Edge TTS，内部标识（`edge-tts-roles`）保持不变。下方历史条目保留原文措辞。
+
 ## v2.0.10
 
 ### 新功能
@@ -8,11 +10,15 @@
 - **动态添加 / 移除角色**：右侧「语音设置」面板改为网格布局，新增「添加角色 / 移除角色」按钮；达到 15 个上限时禁用添加并提示。编辑区工具栏新增「更多角色」下拉，可快速插入 E–O 角色标记。
 - **角色配置跨重启持久化**：启用的角色集合（`activeRoleIds`）与每个角色的发音人 / 语速 / 音量 / 音调（`roleSettings`）写入配置文件持久保存，应用重启后自动恢复。
 - **配置加载自动展开**：加载包含额外角色（E–O）的配置文件时（`normalizeRoleSettings` 返回 `activeIds`），角色列表自动展开到对应角色，无需逐个手动添加。
+- **Azure 语音替换默认在线引擎（v2.0.10）**：在「设置 → 语音服务商」对话框顶部的 Azure 区块中，可启用 Azure 语音、选择区域（31 个全球区域 + 3 个中国区/21Vianet：`chinaeast2` / `chinanorth2` / `chinanorth3`）、可选填入自定义端点，并粘贴订阅密钥（带显隐切换的密码框）。一键「测试连接」会拉取 `voices/list` 并用「你好」做一次微型合成。当启用且密钥与区域/端点均有效时（`isAzureEnabled()`），默认在线 provider 由 Edge 切换为 Azure，角色发音人列表切换为 Azure 实时 `voices/list`（含每个音色的 `StyleList`）；未配置时行为不变（仍为 Edge 默认），Azure 音色列表拉取失败时回退到 Edge 列表。
+- **Azure 中国区（21Vianet）主权云**：任何以 `china` 开头的区域 id 都会解析到 `*.tts.speech.azure.cn` 域名（`resolveAzureEndpoint`）；鉴权头（`Ocp-Apim-Subscription-Key`）与 REST 路径与全球云完全一致，自定义端点始终优先。密钥与区域绑定。
+- **Azure 上的语气原生渲染**：六个语气标签 1:1 映射到 Azure SSML `<mstts:express-as style>`（`cheerful` / `sad` / `angry` / `gentle` / `excited` / `calm`），仅当所选音色的 `StyleList` 支持该 style 时生效；否则回退为现有的语速/音量/音调偏移（`applyTone`），使不支持该语气的音色仍以非中性方式朗读。相关逻辑放在不依赖 Electron 的纯函数模块 `src/shared/toneRender.ts` 中，便于后续复用到其他 provider。
 
 ### 工程
 
 - **i18n**：9 种语言包（en-US / zh-CN / zh-TW / ja-JP / fr-FR / de-DE / es-ES / ru-RU / ar-SA）同步新增 `roles.*` 文案，并更新「使用帮助」对话框正文与文本编辑区 `header` / `placeholder` 提示语，以反映 15 角色能力。
-- **测试**：新增 `tests/roleIds.test.ts`，`tests/textParser.test.ts` 补齐 A–O 标记解析用例；全量 214 例单测通过，`typecheck` 与 `lint` 无新增报错。
+- **Azure 集成细节**：仅订阅密钥通过 Electron `safeStorage`（系统钥匙串）落盘加密，与 v2.0.9 云服务商凭据使用同一机制；启用标志 / 区域 / 端点保持明文。Azure 合成最多重试 3 次（`CLOUD_MAX_ATTEMPTS`，与付费云 API 同一上限），使用独立的 `azure` 缓存键维度与 Edge 缓存隔离，且仅在存在语气时才在缓存键追加语气维度——因此既有 Edge / Piper 缓存键不变（不会失效）。失败时在「在线优先」策略下回退到已下载的 Piper 模型；「仅离线」模式下 Azure 音色隐藏（下拉切换为 Piper 模型），文本不出本机。`scripts/smoke-azure.mjs` 冒烟脚本在未设置 `AZURE_SUBSCRIPTION_KEY` 时干净跳过（exit 0），且绝不回显密钥。
+- **测试**：新增 `tests/roleIds.test.ts`、`tests/toneRender.test.ts`（17 例）与 `tests/azureProvider.test.ts`（12 例，含 Azure 中国区端点解析）；`tests/textParser.test.ts` 补齐 A–O 标记解析用例。全量 **243 例单测通过**（19 个文件），`typecheck` 与 `lint` 无新增报错。
 
 ## v2.0.9
 

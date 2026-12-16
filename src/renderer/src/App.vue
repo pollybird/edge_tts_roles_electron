@@ -94,10 +94,18 @@ async function refreshCloudVoices(): Promise<void> {
   }
 }
 
-/** 云服务商对话框关闭：凭据/启用状态可能已变更，刷新云音色分组 */
+/** 云服务商对话框关闭：凭据/启用状态可能已变更（含 Azure 切换），刷新主音色列表与云分组 */
 function handleCloudDialogClose(): void {
   cloudDialogVisible.value = false
   void refreshCloudVoices()
+  // Azure 启用/禁用后默认在线引擎与发音人列表会切换，需重新拉取主列表
+  void (async () => {
+    try {
+      voices.value = await window.api.listVoices()
+    } catch {
+      /* 拉取失败保持当前列表不变 */
+    }
+  })()
 }
 
 async function handleAcceptAgreement(doNotShowAgain: boolean): Promise<void> {

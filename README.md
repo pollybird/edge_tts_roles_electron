@@ -1,23 +1,25 @@
-# edge-tts-roles
+# TTS Multi-Voice Audio Generator
 
-**Edge-TTS Multi-Voice Audio Generator** — a desktop application that turns marker-based scripts into multi-speaker audio using the online Microsoft Edge TTS service. Built with Electron + Vue 3 + TypeScript.
+**TTS Multi-Voice Audio Generator** — a desktop application that turns marker-based scripts into multi-speaker audio using the online Microsoft Edge TTS service. Built with Electron + Vue 3 + TypeScript.
 
-[![GitHub stars](https://img.shields.io/github/stars/pollybird/edge_tts_roles_electron)](https://github.com/pollybird/edge_tts_roles_electron/stargazers)
-[![license](https://img.shields.io/github/license/pollybird/edge_tts_roles_electron)](./LICENSE)
-[![release](https://img.shields.io/github/v/release/pollybird/edge_tts_roles_electron)](https://github.com/pollybird/edge_tts_roles_electron/releases/latest)
-[![ci](https://img.shields.io/github/actions/workflow/status/pollybird/edge_tts_roles_electron/ci.yml?label=ci)](https://github.com/pollybird/edge_tts_roles_electron/actions)
+[![GitHub stars](https://img.shields.io/github/stars/pollybird/tts_multivoice_audio_generator)](https://github.com/pollybird/tts_multivoice_audio_generator/stargazers)
+[![license](https://img.shields.io/github/license/pollybird/tts_multivoice_audio_generator)](./LICENSE)
+[![release](https://img.shields.io/github/v/release/pollybird/tts_multivoice_audio_generator)](https://github.com/pollybird/tts_multivoice_audio_generator/releases/latest)
+[![ci](https://img.shields.io/github/actions/workflow/status/pollybird/tts_multivoice_audio_generator/ci.yml?label=ci)](https://github.com/pollybird/tts_multivoice_audio_generator/actions)
 
 English | [简体中文](./README_CN.md)
+
+> **Renamed (Dec 2026):** this project used to be called **Edge-TTS Multi-Voice Audio Generator**, and the repository was named `edge_tts_roles_electron`. It is now **TTS Multi-Voice Audio Generator** (repo `tts_multivoice_audio_generator`) to better reflect that it supports multiple speech engines — not just Microsoft Edge, but also Azure, the offline Piper engine, and cloud providers Google / iFlytek / Volcengine. Old GitHub URLs redirect automatically, so existing links keep working. Internal identifiers are intentionally unchanged: the npm package name and the installer file name remain `edge-tts-roles`, so installed copies keep auto-updating — **no reinstall is required**.
 
 > If you find this project useful, please ⭐ **Star it on GitHub** — your support keeps the project alive.
 
 You write a plain-text script with lightweight markers (`[A]`, `[B]`, `[1000]`, `[R]`), assign a different neural voice to each role (A–O, up to 15), and the app synthesizes every segment, stitches it together with pauses and beeps, optionally mixes in intro / outro / background music, and exports a WAV / MP3 / OGG / FLAC file — optionally together with sample-aligned LRC / SRT subtitles.
 
-> Speech synthesis defaults to Microsoft Edge's online speech service; an optional offline engine (Piper) and three bring-your-own-credentials cloud providers (Google Cloud Text-to-Speech, iFlytek, Volcengine) are available under **Settings**.
+> Speech synthesis defaults to Microsoft Edge's online speech service. You can replace the default online engine with **Azure Speech** (bring your own key, including Azure China / 21Vianet regions) under **Settings → Cloud Speech Services**; an optional offline engine (Piper) and three bring-your-own-credentials cloud providers (Google Cloud Text-to-Speech, iFlytek, Volcengine) are also available.
 
 ## Screenshot
 
-![Edge-TTS Multi-Voice Audio Generator](./docs/screenshot.png)
+![TTS Multi-Voice Audio Generator](./docs/screenshot.png)
 
 ## Features
 
@@ -28,7 +30,8 @@ You write a plain-text script with lightweight markers (`[A]`, `[B]`, `[1000]`, 
 - **Reliable long-form generation** — every segment is retried automatically on network interruption (up to 15 attempts) with an idle-connection watchdog and adaptive backoff; completed segments are cached on disk, so re-running a failed job resumes from the breakpoint. A triple integrity check (stream finalization signal, server-declared end vs. actual duration, and word-boundary text tail-aligned with the source text) guarantees truncated segments from early server finalization never reach the cache.
 - **Offline engine (v2.0.6)** — neural TTS via a bundled [Piper](https://github.com/rhasspy/piper) runtime: download one curated model per language from a 53-language catalog (**Settings → Offline Engine**) and synthesize fully offline. **Online first** (default) falls back to a downloaded model per segment when the network keeps failing, **Online only** disables the engine, and **Offline only** switches the voice lists to downloaded models and never touches the network.
 - **Cloud speech providers (v2.0.8)** — bring your own credentials for **Google Cloud Text-to-Speech**, **iFlytek** and **Volcengine** (**Settings → Cloud Speech Services**, with a one-click connection test). Enabled providers appear as an extra voice group per role; synthesis shares the same caching/subtitle pipeline, and in **Offline only** mode cloud voices are hidden so text never leaves the machine.
-- **Tone tags (v2.0.8)** — six tone markers (`[happy]`, `[sad]`, `[angry]`, `[gentle]`, `[excited]`, `[calm]`) with closing tags shift rate / volume / pitch around the enclosed text. They layer on top of the role settings and work with every engine; the editor wraps the selection or inserts an empty pair for you.
+- **Azure Speech engine (v2.0.10)** — bring your own Azure Speech subscription key under **Settings → Cloud Speech Services** to replace the default Edge online engine and voice catalog (voices are fetched live via the Azure `voices/list` API, each carrying its `StyleList`). 31 global regions are supported, plus three Azure China (21Vianet) regions — `chinaeast2`, `chinanorth2`, `chinanorth3` — which automatically resolve to the sovereign `*.tts.speech.azure.cn` domain (a custom endpoint takes precedence). A one-click **Test connection** validates the key end-to-end; when Azure is not configured, the default Edge engine is used unchanged.
+- **Tone tags (v2.0.8)** — six tone markers (`[happy]`, `[sad]`, `[angry]`, `[gentle]`, `[excited]`, `[calm]`) with closing tags shift rate / volume / pitch around the enclosed text. They layer on top of the role settings and work with every engine; the editor wraps the selection or inserts an empty pair for you. On Azure voices that advertise the matching style in their `StyleList`, the six tones render natively as SSML `<mstts:express-as>` (`cheerful` / `sad` / `angry` / `gentle` / `excited` / `calm`); otherwise they fall back to the rate/volume/pitch offset.
 - **Synchronized subtitles (v2.0.5)** — LRC / SRT subtitles are generated alongside the audio, timestamped sample-aligned to the exported file; LRC roles are prefixed with full-width 【A】 (SRT uses `[A]`), and intro/outro audio automatically shifts the times.
 - **Audio extras (v2.0.0)** — attach local audio files as **intro**, **outro** and **background music**, each with an independent 0–100 % volume control. Background music automatically loops for the duration of the narration.
 - **Instant preview** — preview the whole text or just the selection in a built-in player (extras included), before exporting.

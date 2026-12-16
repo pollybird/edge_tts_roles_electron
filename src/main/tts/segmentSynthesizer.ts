@@ -1,5 +1,6 @@
 import { unlink } from 'fs/promises'
 import { createT } from '../../shared/i18n'
+import type { ToneId } from '../../shared/types'
 import { decodeAudioToPcm, pcmFromS16le, tempPath } from '../audioProcessor'
 import type { StereoPcm } from '../audioProcessor'
 import type { SegmentCache, SegmentVoiceSettings } from './segmentCache'
@@ -122,18 +123,25 @@ export class SegmentSynthesizer {
     this.maxAttempts = maxAttempts
   }
 
-  /** 合成单个文本片段为 PCM；空白文本返回 null */
+  /**
+   * 合成单个文本片段为 PCM；空白文本返回 null。
+   * @param tone 原始语气（仅原生情感引擎如 Azure 使用）：透传给 provider 并纳入缓存键；
+   *   回退路径（applyTone 已折叠为数值偏移）传 null，缓存键与历史一致。
+   * @param supportedStyles 该音色支持的原生 style 列表（Azure StyleList），供 provider 判定能力。
+   */
   async synthesize(
     text: string,
     settings: SegmentVoiceSettings,
-    hooks: RetryHooks = {}
+    hooks: RetryHooks = {},
+    tone: ToneId | null = null,
+    supportedStyles?: string[]
   ): Promise<StereoPcm | null> {
     const t = createT()
     const trimmed = text.trim()
     if (!trimmed) return null
 
     // 断点续传：同文本 + 同语音参数 + 同引擎的片段直接读缓存，不再请求网络
-    const key = this.cache.keyFor(trimmed, settings, this.cacheKeyProvider)
+    const key = this.cache.keyFor(trimmed, settings, this.cacheKeyProvider, tone ?? undefined)
     const cached = await this.cache.read(key)
     if (cached) {
       hooks.onCacheHit?.()
@@ -152,7 +160,9 @@ export class SegmentSynthesizer {
         voice: settings.voice,
         rate: settings.rate,
         volume: settings.volume,
-        pitch: settings.pitch
+        pitch: settings.pitch,
+        tone: tone ?? undefined,
+        supportedStyles
       }
 
       try {

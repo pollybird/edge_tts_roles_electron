@@ -43,7 +43,7 @@
 
 ### 执行
 
-如遇辱骂、骚扰或其他不可接受的行为，请通过提交 [GitHub Issue](https://github.com/pollybird/edge_tts_roles_electron/issues) 联系项目维护者，标题请注明「[CoC]」。所有投诉都将得到及时、公正的审查与调查。项目维护者有义务对事件报告者予以保密。具体执行政策的细节可另行公布。
+如遇辱骂、骚扰或其他不可接受的行为，请通过提交 [GitHub Issue](https://github.com/pollybird/tts_multivoice_audio_generator/issues) 联系项目维护者，标题请注明「[CoC]」。所有投诉都将得到及时、公正的审查与调查。项目维护者有义务对事件报告者予以保密。具体执行政策的细节可另行公布。
 
 未能善意遵守或执行本行为准则的项目维护者可能面临由项目领导层其他成员决定的临时或永久性后果。
 
@@ -93,7 +93,7 @@ This Code of Conduct applies within all community spaces, and also applies when 
 
 ### Enforcement
 
-Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement by [opening a GitHub Issue](https://github.com/pollybird/edge_tts_roles_electron/issues) with the title prefixed `[CoC]`. All complaints will be reviewed and investigated promptly and fairly. All community leaders are obligated to respect the privacy and security of the reporter of any incident.
+Instances of abusive, harassing, or otherwise unacceptable behavior may be reported to the community leaders responsible for enforcement by [opening a GitHub Issue](https://github.com/pollybird/tts_multivoice_audio_generator/issues) with the title prefixed `[CoC]`. All complaints will be reviewed and investigated promptly and fairly. All community leaders are obligated to respect the privacy and security of the reporter of any incident.
 
 ### Attribution
 

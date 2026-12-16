@@ -1,3 +1,5 @@
+import type { ToneId } from '../../../shared/types'
+
 /** 单片段合成请求参数 */
 export interface TtsSegmentRequest {
   /** 已裁剪的待合成文本 */
@@ -10,6 +12,13 @@ export interface TtsSegmentRequest {
   volume: number
   /** 音调 Hz 偏移 -100~+100 */
   pitch: number
+  /**
+   * 原始语气（未 applyTone 折叠）：支持原生情感的 Provider（如 Azure）据此渲染
+   * <mstts:express-as>；不支持的 Provider 忽略此字段（编排层已提前折叠为数值偏移）。
+   */
+  tone?: ToneId | null
+  /** 该音色支持的原生 style 列表（Azure voices/list 的 StyleList），供原生语气能力判定 */
+  supportedStyles?: string[]
 }
 
 /** 单片段合成过程中的事件钩子 */
@@ -56,6 +65,13 @@ export interface RawSynthesisResult {
 export interface TTSProvider {
   /** 实现标识，用于日志与未来按设置选择实现 */
   readonly name: string
+  /**
+   * 是否能用引擎原生能力渲染目标语气（如 Azure 的 <mstts:express-as style>）。
+   * 返回 true 时编排层把原始 tone 透传给 Provider、不做 applyTone 数值折叠；
+   * 返回 false（或未实现）时编排层回退到 applyTone 把语气折算为 rate/volume/pitch 偏移。
+   * 为可选方法：Edge / Piper 等不实现即恒按回退处理，调用方用 `?.() ?? false` 判定。
+   */
+  supportsNativeTone?(tone: ToneId, voice: string, supportedStyles?: string[]): boolean
   /**
    * 合成单个文本片段并写入 outPath。
    *

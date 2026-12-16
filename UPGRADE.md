@@ -1,5 +1,7 @@
 # Upgrade Log
 
+> **Renamed (Dec 2026):** this project was renamed from **Edge-TTS Multi-Voice Audio Generator** to **TTS Multi-Voice Audio Generator**, and the repository from `edge_tts_roles_electron` to `tts_multivoice_audio_generator`. Only the project / UI display names and the repository slug changed; the default engine is still Microsoft Edge TTS and internal identifiers (`edge-tts-roles`) are unchanged. Entries below retain their original historical wording.
+
 ## v2.0.10
 
 ### New Features
@@ -8,11 +10,15 @@
 - **Add / remove roles dynamically** — the right-side Voice Settings panel switches to a grid layout with Add Role / Remove Role buttons; adding is disabled with a hint once the cap of 15 is reached. The editor toolbar gains a More Roles dropdown for quickly inserting E–O markers.
 - **Role config persisted across restarts** — the enabled role set (`activeRoleIds`) and each role's voice / rate / volume / pitch (`roleSettings`) are saved to the config file and restored automatically on restart.
 - **Configs auto-expand on load** — loading a config file that contains extra roles (E–O) makes `normalizeRoleSettings` return their `activeIds`, so the role list expands to them automatically instead of requiring manual adds.
+- **Azure Speech replaces the default online engine (v2.0.10)** — under **Settings → Cloud Speech Services**, an Azure section (at the top of the dialog) lets you enable Azure Speech, pick a region (31 global + 3 China/21Vianet: `chinaeast2` / `chinanorth2` / `chinanorth3`), optionally enter a custom endpoint, and paste a subscription key (password field with show/hide). A one-click **Test connection** fetches `voices/list` and micro-synthesizes `你好`. Once enabled with a valid key + region/endpoint (`isAzureEnabled()`), the default online provider switches from Edge to Azure and the role voice list switches to Azure's live `voices/list` (which carries each voice's `StyleList`); when not configured, behavior is unchanged (Edge default), and a failed Azure voice-list fetch falls back to the Edge list.
+- **Azure China (21Vianet) sovereign cloud** — any region id starting with `china` resolves to the `*.tts.speech.azure.cn` domain (`resolveAzureEndpoint`); the auth header (`Ocp-Apim-Subscription-Key`) and REST paths are identical to the global cloud, and a custom endpoint always takes precedence. The key is region-bound.
+- **Native tone rendering on Azure** — the six tone tags map 1:1 to Azure SSML `<mstts:express-as style>` (`cheerful` / `sad` / `angry` / `gentle` / `excited` / `calm`) only when the selected voice's `StyleList` supports that style; otherwise they fall back to the existing rate/volume/pitch offset (`applyTone`), so a voice that cannot express a tone still reads it with a non-neutral delivery. The logic lives in an Electron-free pure module (`src/shared/toneRender.ts`) reusable by other providers later.
 
 ### Engineering
 
 - **i18n** — all 9 language packs (en-US / zh-CN / zh-TW / ja-JP / fr-FR / de-DE / es-ES / ru-RU / ar-SA) gain the new `roles.*` keys, and the Help dialog body plus the editor `header` / `placeholder` prompts are updated to describe the 15-role capability.
-- **Testing** — new `tests/roleIds.test.ts`; `tests/textParser.test.ts` gains A–O marker parsing cases. Full suite: 214 cases passing, with no new `typecheck` or `lint` errors.
+- **Azure integration details** — only the subscription key is encrypted at rest via Electron `safeStorage` (OS keychain), the same mechanism as the v2.0.9 cloud-provider credentials; the enable flag / region / endpoint stay plaintext. Azure synthesis retries up to 3 times (`CLOUD_MAX_ATTEMPTS`, same cap as the paid cloud APIs), uses a separate `azure` cache-key dimension so its segments are isolated from the Edge cache, and appends a tone dimension to the cache key only when a tone is present — so existing Edge / Piper cache keys are unchanged (no cache invalidation). On failure it falls back to a downloaded Piper model under the **Online first** strategy; in **Offline only** mode Azure voices are hidden (the dropdowns switch to Piper models) and text never leaves the machine. A `scripts/smoke-azure.mjs` smoke script skips cleanly (exit 0) when `AZURE_SUBSCRIPTION_KEY` is unset and never echoes the key.
+- **Testing** — new `tests/roleIds.test.ts`, `tests/toneRender.test.ts` (17 cases) and `tests/azureProvider.test.ts` (12 cases, incl. Azure China endpoint resolution); `tests/textParser.test.ts` gains A–O marker parsing cases. Full suite: **243 cases passing** (19 files), with no new `typecheck` or `lint` errors.
 
 ## v2.0.9
 
