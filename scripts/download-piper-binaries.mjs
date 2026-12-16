@@ -12,9 +12,10 @@
  * 已存在的 triplet 目录跳过（幂等，可重复执行）。
  */
 import { spawnSync } from 'child_process'
-import { cpSync, existsSync, mkdirSync, readdirSync, rmSync } from 'fs'
-import { join } from 'path'
+import { cpSync, existsSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'fs'
+import { dirname, join } from 'path'
 import { fileURLToPath } from 'url'
+import { inflateRawSync } from 'zlib'
 
 const ROOT = join(fileURLToPath(new URL('.', import.meta.url)), '..')
 const DEST = join(ROOT, 'resources', 'piper')
@@ -41,19 +42,59 @@ function download(archive, destFile) {
   if (res.status !== 0) throw new Error(`curl ${archive} failed (exit ${res.status})`)
 }
 
+/**
+ * 纯 Node 解压 zip：读取中央目录 + zlib.inflateRawSync 逐个还原。
+ * 不依赖 unzip / tar / PowerShell 等任何外部工具——windows-latest runner 上
+ * unzip 不在 PATH（ENOENT），PowerShell Expand-Archive 又存在 ExtractToDirectory
+ * 重载解析 bug（MethodCountCouldNotFindBest），外部工具均不可靠。
+ * 支持 method 0（stored）与 8（deflate），覆盖 piper_windows_amd64.zip。
+ */
+function extractZip(archive, outDir) {
+  const buf = readFileSync(archive)
+  // 从文件尾部定位 EOCD（End Of Central Directory）记录，签名 0x06054b50
+  let eocd = -1
+  const scanMin = Math.max(0, buf.length - (22 + 65536))
+  for (let i = buf.length - 22; i >= scanMin; i--) {
+    if (buf.readUInt32LE(i) === 0x06054b50) { eocd = i; break }
+  }
+  if (eocd < 0) throw new Error(`zip 缺少 EOCD（文件可能损坏）：${archive}`)
+  const count = buf.readUInt16LE(eocd + 10) // 总条目数
+  let off = buf.readUInt32LE(eocd + 16) // 中央目录起始偏移
+  for (let n = 0; n < count; n++) {
+    if (buf.readUInt32LE(off) !== 0x02014b50) throw new Error(`zip 中央目录条目损坏：${archive}`)
+    const method = buf.readUInt16LE(off + 10)
+    const compSize = buf.readUInt32LE(off + 20)
+    const nameLen = buf.readUInt16LE(off + 28)
+    const extraLen = buf.readUInt16LE(off + 30)
+    const commentLen = buf.readUInt16LE(off + 32)
+    const localOff = buf.readUInt32LE(off + 42)
+    const name = buf.toString('utf8', off + 46, off + 46 + nameLen)
+    const target = join(outDir, name)
+    if (name.endsWith('/')) {
+      mkdirSync(target, { recursive: true })
+    } else {
+      // 数据起点以本地文件头（local header）为准
+      const lNameLen = buf.readUInt16LE(localOff + 26)
+      const lExtraLen = buf.readUInt16LE(localOff + 28)
+      const dataStart = localOff + 30 + lNameLen + lExtraLen
+      const raw = buf.subarray(dataStart, dataStart + compSize)
+      let content
+      if (method === 0) content = raw
+      else if (method === 8) content = inflateRawSync(raw)
+      else throw new Error(`不支持的 zip 压缩方式 ${method}：${name}`)
+      mkdirSync(dirname(target), { recursive: true })
+      writeFileSync(target, content)
+    }
+    off += 46 + nameLen + extraLen + commentLen
+  }
+}
+
 function extract(archive, type, outDir) {
   if (type === 'tar') {
     const res = spawnSync('tar', ['-xzf', archive, '-C', outDir], { stdio: 'inherit' })
     if (res.status !== 0) throw new Error(`tar ${archive} failed`)
-  } else if (process.platform === 'win32') {
-    // windows-latest runner 不保证 unzip 在 PATH（曾因此 ENOENT 失败）；
-    // 改用系统自带的 Windows PowerShell Expand-Archive 解压 zip，行为与 unzip 一致。
-    const ps = `Expand-Archive -LiteralPath '${archive}' -DestinationPath '${outDir}' -Force`
-    const res = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], { stdio: 'inherit' })
-    if (res.status !== 0) throw new Error(`Expand-Archive ${archive} failed (exit ${res.status})`)
   } else {
-    const res = spawnSync('unzip', ['-oq', archive, '-d', outDir], { stdio: 'inherit' })
-    if (res.status !== 0) throw new Error(`unzip ${archive} failed`)
+    extractZip(archive, outDir)
   }
 }
 
