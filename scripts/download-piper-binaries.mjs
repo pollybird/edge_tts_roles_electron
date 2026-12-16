@@ -45,6 +45,12 @@ function extract(archive, type, outDir) {
   if (type === 'tar') {
     const res = spawnSync('tar', ['-xzf', archive, '-C', outDir], { stdio: 'inherit' })
     if (res.status !== 0) throw new Error(`tar ${archive} failed`)
+  } else if (process.platform === 'win32') {
+    // windows-latest runner 不保证 unzip 在 PATH（曾因此 ENOENT 失败）；
+    // 改用系统自带的 Windows PowerShell Expand-Archive 解压 zip，行为与 unzip 一致。
+    const ps = `Expand-Archive -LiteralPath '${archive}' -DestinationPath '${outDir}' -Force`
+    const res = spawnSync('powershell', ['-NoProfile', '-NonInteractive', '-Command', ps], { stdio: 'inherit' })
+    if (res.status !== 0) throw new Error(`Expand-Archive ${archive} failed (exit ${res.status})`)
   } else {
     const res = spawnSync('unzip', ['-oq', archive, '-d', outDir], { stdio: 'inherit' })
     if (res.status !== 0) throw new Error(`unzip ${archive} failed`)
