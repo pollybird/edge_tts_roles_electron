@@ -2,6 +2,20 @@
 
 > **更名说明（2026 年 12 月）：** 本项目已由 **Edge-TTS 多角色音频生成器** 更名为 **TTS 多角色音频生成器**，仓库由 `edge_tts_roles_electron` 更名为 `tts_multivoice_audio_generator`。仅项目 / 界面显示名与仓库名变更，默认引擎仍是微软 Edge TTS，内部标识（`edge-tts-roles`）保持不变。下方历史条目保留原文措辞。
 
+## v2.0.11
+
+### 改进
+
+- **Azure 降级链延伸到 Edge**：当 Azure 语音作为在线引擎、某个片段在 3 次重试（`CLOUD_MAX_ATTEMPTS`）后仍失败时，合成现在会先尝试 **Edge**（同属微软神经网络音色，仍是在线自然音），再在「在线优先」策略下回退到已下载的 **Piper** 模型。此前 Azure 失败会直接从在线自然音掉到离线机械音。Edge 回退沿用 Edge 自身的重试预算（`DEFAULT_MAX_ATTEMPTS`，15 次）与既有磁盘缓存；由于 Edge 不支持 Azure 原生的 `<mstts:express-as>`，语气会通过 `applyTone` 重新折叠。这条降级链仅针对 Azure：Azure 与 Edge 共用同一套神经网络音色目录，因此同一个音色 short name（如 `zh-CN-XiaoxiaoNeural`）在两边都能解析；而 Google / 讯飞 / 火山的音色在 Edge 中没有对应发音人，强行回退会换成不相关的人声——所以这些服务商仍保持失败即报错。Azure → Edge 触发时展示新的 `tts.edgeFallback` 进度文案（9 种语言均已本地化）。`generate` 与 `preview` 共用同一管线，降级链对两者同时生效。
+
+### 修复
+
+- **停顿标记范围夹取**：毫秒停顿标记 `[n]` 在 `parseText`（`src/shared/textParser.ts`）解析时被夹取到 `[10, 10000]` 毫秒，与编辑器工具栏停顿输入框的 `min` / `max` 对齐。文本粘贴路径不经 UI 校验，因此粘贴 `[9999999999]` 过去会让 `createSilence`（`src/main/audioProcessor/pcmOps.ts`）分配约 2.4 × 10¹¹ 采样的 `Float32Array`，导致进程 OOM 崩溃。`MIN_PAUSE_MS` / `MAX_PAUSE_MS` 从 `textParser.ts` 导出作为单一事实来源，`createSilence` 内部再做一次防御性夹取作为第二层保护，确保任何调用方都无法触发该崩溃。
+
+### 工程
+
+- **测试**：`tests/textParser.test.ts` 新增 4 个停顿夹取用例（超大值、20 位溢出、超小值、边界值 10 / 10000）；全量 **246 例单测通过**（19 个文件），`typecheck` 与 `lint` 无新增报错。
+
 ## v2.0.10
 
 ### 新功能

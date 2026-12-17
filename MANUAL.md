@@ -1,6 +1,6 @@
 # TTS Multi-Voice Audio Generator User Manual
 
-**TTS Multi-Voice Audio Generator** (v2.0.10)
+**TTS Multi-Voice Audio Generator** (v2.0.11)
 
 A desktop application that turns marker-based text scripts into multi-speaker audio. It uses Microsoft's online Edge speech synthesis service by default (an optional bundled offline engine is also available, or you can connect cloud speech providers such as Google / iFlytek / Volcengine): assign a different neural voice to each speaker, switch roles freely in one script, control pauses and beeps, optionally add music, and export WAV / MP3 / OGG / FLAC files.
 
@@ -62,25 +62,25 @@ A desktop application that turns marker-based text scripts into multi-speaker au
 
 ### 1.1 Key Features
 
-| Feature | Description |
-| --- | --- |
-| Multiple switchable roles (up to 15) | Each role (A–O; A–D by default) has its own voice, rate, volume and pitch; roles can be added / removed dynamically |
-| Marker-based scripts | Switch voices, insert millisecond pauses and beeps without leaving the text |
-| Full voice catalog | Voices are fetched from the service, grouped by language with localized names |
-| Reliable long-form synthesis | Up to 15 automatic retries per segment, a 15-second idle watchdog and jittered backoff; a triple integrity check keeps truncated segments out of the cache |
-| Resume from breakpoint | Completed segments are cached on disk, so a re-run skips what already worked |
-| Audio extras | Intro / outro / background music, each with a 0–100% volume control; BGM loops automatically |
-| Instant preview | Audition the whole text or just the selection before exporting (extras included) |
-| Synchronized subtitles | LRC / SRT subtitles generated alongside the audio, timestamped sample-aligned; role prefixes 【A】 (LRC) / [A] (SRT); intro/outro shifts times automatically |
-| Four output formats | WAV, MP3 (44.1 kHz, default), OGG Vorbis, FLAC — all processed by a bundled ffmpeg, no system install needed |
-| Config import/export | Save the enabled roles' voice / rate / volume / pitch to a JSON file and reuse it; a config containing extra roles (E–O) auto-expands the role list when loaded |
-| 9 interface languages | English, Simplified Chinese, Traditional Chinese, French, German, Spanish, Russian, Japanese, Arabic (with RTL layout) |
-| Auto-update | Silent check after launch, or manual check anytime; a confirmation dialog appears for new versions (per-version skip supported); Simplified-Chinese systems probe GitCode first, others GitHub first (two-way fallback) |
-| Offline engine | Optional neural TTS via bundled Piper: download one curated model per language from a 53-language catalog and synthesize fully offline; three strategies — online first (default) / online only / offline only |
-| Cloud speech providers | Optionally connect Google Cloud TTS / iFlytek / Volcengine; configure credentials in **Settings → Cloud Speech Services** and test the connection with one click; enabled voices appear in the voice dropdowns (hidden in offline-only mode) (v2.0.8) |
-| Azure Speech engine | Replace the default Edge online engine + voice catalog with your own Azure Speech subscription (**Settings → Cloud Speech Services**); 31 global + 3 China (21Vianet) regions auto-resolve to `*.tts.speech.azure.cn`; live `voices/list` with `StyleList`; one-click connection test (v2.0.10) |
-| Tone tags | Six tone markers `[happy]`/`[sad]`/`[angry]`/`[gentle]`/`[excited]`/`[calm]` … `[/tone]`, applied on top of the role's parameters; works with every engine and can be nested; rendered natively as Azure SSML `<mstts:express-as>` when the voice's `StyleList` supports the style (v2.0.8 / v2.0.10) |
-| Diagnostics | **Help → Diagnostics** collects version / platform / binary paths / cache usage / downloaded models in one click, handy for reporting issues (v2.0.7) |
+| Feature                              | Description                                                                                                                                                                                                                                                                                                                                               |
+| ------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Multiple switchable roles (up to 15) | Each role (A–O; A–D by default) has its own voice, rate, volume and pitch; roles can be added / removed dynamically                                                                                                                                                                                                                                       |
+| Marker-based scripts                 | Switch voices, insert millisecond pauses and beeps without leaving the text                                                                                                                                                                                                                                                                               |
+| Full voice catalog                   | Voices are fetched from the service, grouped by language with localized names                                                                                                                                                                                                                                                                             |
+| Reliable long-form synthesis         | Up to 15 automatic retries per segment, a 15-second idle watchdog and jittered backoff; a triple integrity check keeps truncated segments out of the cache                                                                                                                                                                                                |
+| Resume from breakpoint               | Completed segments are cached on disk, so a re-run skips what already worked                                                                                                                                                                                                                                                                              |
+| Audio extras                         | Intro / outro / background music, each with a 0–100% volume control; BGM loops automatically                                                                                                                                                                                                                                                              |
+| Instant preview                      | Audition the whole text or just the selection before exporting (extras included)                                                                                                                                                                                                                                                                          |
+| Synchronized subtitles               | LRC / SRT subtitles generated alongside the audio, timestamped sample-aligned; role prefixes 【A】 (LRC) / [A] (SRT); intro/outro shifts times automatically                                                                                                                                                                                              |
+| Four output formats                  | WAV, MP3 (44.1 kHz, default), OGG Vorbis, FLAC — all processed by a bundled ffmpeg, no system install needed                                                                                                                                                                                                                                              |
+| Config import/export                 | Save the enabled roles' voice / rate / volume / pitch to a JSON file and reuse it; a config containing extra roles (E–O) auto-expands the role list when loaded                                                                                                                                                                                           |
+| 9 interface languages                | English, Simplified Chinese, Traditional Chinese, French, German, Spanish, Russian, Japanese, Arabic (with RTL layout)                                                                                                                                                                                                                                    |
+| Auto-update                          | Silent check after launch, or manual check anytime; a confirmation dialog appears for new versions (per-version skip supported); Simplified-Chinese systems probe GitCode first, others GitHub first (two-way fallback)                                                                                                                                   |
+| Offline engine                       | Optional neural TTS via bundled Piper: download one curated model per language from a 53-language catalog and synthesize fully offline; three strategies — online first (default) / online only / offline only                                                                                                                                            |
+| Cloud speech providers               | Optionally connect Google Cloud TTS / iFlytek / Volcengine; configure credentials in **Settings → Cloud Speech Services** and test the connection with one click; enabled voices appear in the voice dropdowns (hidden in offline-only mode) (v2.0.8)                                                                                                     |
+| Azure Speech engine                  | Replace the default Edge online engine + voice catalog with your own Azure Speech subscription (**Settings → Cloud Speech Services**); 31 global + 3 China (21Vianet) regions auto-resolve to `*.tts.speech.azure.cn`; live `voices/list` with `StyleList`; one-click connection test (v2.0.10); a failed segment degrades Azure → Edge → Piper (v2.0.11) |
+| Tone tags                            | Six tone markers `[happy]`/`[sad]`/`[angry]`/`[gentle]`/`[excited]`/`[calm]` … `[/tone]`, applied on top of the role's parameters; works with every engine and can be nested; rendered natively as Azure SSML `<mstts:express-as>` when the voice's `StyleList` supports the style (v2.0.8 / v2.0.10)                                                     |
+| Diagnostics                          | **Help → Diagnostics** collects version / platform / binary paths / cache usage / downloaded models in one click, handy for reporting issues (v2.0.7)                                                                                                                                                                                                     |
 
 ### 1.2 Important Notes
 
@@ -96,11 +96,11 @@ A desktop application that turns marker-based text scripts into multi-speaker au
 
 Download the installer for your platform from the official release channel:
 
-| Platform | Installer | Architecture |
-| --- | --- | --- |
-| Windows | `tts_multivoice_audio_generator-*-setup.exe` (NSIS setup wizard) | x64 / arm64 |
-| macOS | `.dmg` (drag to Applications) | Intel (x64) / Apple Silicon (arm64) |
-| Linux | `.AppImage` / `.deb` / `.rpm` | x86_64 / arm64 |
+| Platform | Installer                                                        | Architecture                        |
+| -------- | ---------------------------------------------------------------- | ----------------------------------- |
+| Windows  | `tts_multivoice_audio_generator-*-setup.exe` (NSIS setup wizard) | x64 / arm64                         |
+| macOS    | `.dmg` (drag to Applications)                                    | Intel (x64) / Apple Silicon (arm64) |
+| Linux    | `.AppImage` / `.deb` / `.rpm`                                    | x86_64 / arm64                      |
 
 Notes:
 
@@ -187,11 +187,11 @@ Progress is shown segment by segment; when finished, the status bar shows the ou
 
 The script is plain text; square-bracket markers control "who speaks, how long to pause, and what beep".
 
-| Marker | Meaning |
-| --- | --- |
-| `[A]` … `[O]` | Switch to role A–O from this point on (A–D enabled by default; E–O become available after clicking "Add Role" in Voice Settings). All following text belongs to that role until the next switch |
-| `[number]` | Insert a pause of that many **milliseconds**, e.g. `[1000]` = 1 second (any non-negative integer) |
-| `[R]` | Insert a beep tone (**500 ms / 1000 Hz**, with fade in/out to avoid clicks) |
+| Marker                                                                            | Meaning                                                                                                                                                                                                                                                                  |
+| --------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `[A]` … `[O]`                                                                     | Switch to role A–O from this point on (A–D enabled by default; E–O become available after clicking "Add Role" in Voice Settings). All following text belongs to that role until the next switch                                                                          |
+| `[number]`                                                                        | Insert a pause of that many **milliseconds**, e.g. `[1000]` = 1 second (any non-negative integer)                                                                                                                                                                        |
+| `[R]`                                                                             | Insert a beep tone (**500 ms / 1000 Hz**, with fade in/out to avoid clicks)                                                                                                                                                                                              |
 | `[happy]` / `[sad]` / `[angry]` / `[gentle]` / `[excited]` / `[calm]` … `[/tone]` | Read the enclosed text with the given tone, folded into rate / volume / pitch offsets applied on top of the current role's parameters; close with `[/tone]` (otherwise it continues to the next tone tag or end of text); nestable (inner wins); applies to every engine |
 
 Rules and examples:
@@ -227,11 +227,11 @@ Parsing behavior:
 
 ### 5.2 Voice Parameters
 
-| Parameter | Range | Description |
-| --- | --- | --- |
-| Rate | −100 ~ +100 | Percent offset; 0 = original speaking rate |
-| Volume | −100 ~ +100 | Percent offset; 0 = original volume |
-| Pitch | −100 ~ +100 | Hz offset; 0 = original pitch |
+| Parameter | Range       | Description                                |
+| --------- | ----------- | ------------------------------------------ |
+| Rate      | −100 ~ +100 | Percent offset; 0 = original speaking rate |
+| Volume    | −100 ~ +100 | Percent offset; 0 = original volume        |
+| Pitch     | −100 ~ +100 | Hz offset; 0 = original pitch              |
 
 The current value is shown next to each slider. Start from 0 and adjust gently to avoid distortion.
 
@@ -282,11 +282,11 @@ Managing models:
 
 Strategy (dropdown at the top of the dialog, saved with settings):
 
-| Strategy | Behavior |
-| --- | --- |
-| Online first (recommended) | Edge online voices are used first; if a segment still fails online, the local Piper model synthesizes that segment as a fallback |
-| Online only | Offline synthesis is never used; online errors surface as usual |
-| Offline only | Synthesis runs exclusively on local Piper models — **no text leaves your machine**; voice dropdowns list downloaded Piper models instead of Edge voices, and a missing model reports an error rather than silently falling back online |
+| Strategy                   | Behavior                                                                                                                                                                                                                               |
+| -------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Online first (recommended) | Edge online voices are used first; if a segment still fails online, the local Piper model synthesizes that segment as a fallback                                                                                                       |
+| Online only                | Offline synthesis is never used; online errors surface as usual                                                                                                                                                                        |
+| Offline only               | Synthesis runs exclusively on local Piper models — **no text leaves your machine**; voice dropdowns list downloaded Piper models instead of Edge voices, and a missing model reports an error rather than silently falling back online |
 
 Notes:
 
@@ -310,7 +310,7 @@ Security note: credentials are encrypted at rest via Electron `safeStorage` (the
 
 ### 5.6 Azure Speech Service
 
-Azure Speech is an optional **replacement for the default online engine**. Unlike the Google / iFlytek / Volcengine providers (which add an extra voice group to each role's dropdown), enabling Azure switches the *default* online provider and the *default* voice catalog from Edge to Azure — the Edge engine and its voices are no longer used while Azure is enabled. When Azure is not configured, everything stays on the Edge default, unchanged.
+Azure Speech is an optional **replacement for the default online engine**. Unlike the Google / iFlytek / Volcengine providers (which add an extra voice group to each role's dropdown), enabling Azure switches the _default_ online provider and the _default_ voice catalog from Edge to Azure — the Edge engine and its voices are no longer used while Azure is enabled. When Azure is not configured, everything stays on the Edge default, unchanged.
 
 Open the dialog from the menu bar: **Settings → Cloud Speech Services...**. The **Azure** section sits at the top of the dialog:
 
@@ -335,15 +335,15 @@ Notes:
 
 ### 6.1 Toolbar
 
-| Area | Button / control | Purpose |
-| --- | --- | --- |
-| Roles | `[A]` `[B]` `[C]` `[D]` + "More Roles" dropdown | Insert the corresponding role marker at the cursor (dropdown offers E–O) |
-| Tone | Tone picker + "Insert tone" | Insert `[tone]…[/tone]`: wraps the selection if any, otherwise inserts an empty pair with the cursor in the middle |
-| Pause | "Insert Pause" + a ms input | Insert `[value]` using the number box (default 1000 ms, 10–10000) |
-| Quick pause | ⏱ 0.5s / 1s / 2s / 3s / 5s | One-click insertion of a pause of that length |
-| Beep | "Insert Beep [R]" | Insert `[R]` at the cursor |
-| Files | Open Text / Save Text | Read and write `.txt` script files |
-| Preview | Preview Selection / Preview All Text | See [Chapter 8](#8-preview) |
+| Area        | Button / control                                | Purpose                                                                                                            |
+| ----------- | ----------------------------------------------- | ------------------------------------------------------------------------------------------------------------------ |
+| Roles       | `[A]` `[B]` `[C]` `[D]` + "More Roles" dropdown | Insert the corresponding role marker at the cursor (dropdown offers E–O)                                           |
+| Tone        | Tone picker + "Insert tone"                     | Insert `[tone]…[/tone]`: wraps the selection if any, otherwise inserts an empty pair with the cursor in the middle |
+| Pause       | "Insert Pause" + a ms input                     | Insert `[value]` using the number box (default 1000 ms, 10–10000)                                                  |
+| Quick pause | ⏱ 0.5s / 1s / 2s / 3s / 5s                      | One-click insertion of a pause of that length                                                                      |
+| Beep        | "Insert Beep [R]"                               | Insert `[R]` at the cursor                                                                                         |
+| Files       | Open Text / Save Text                           | Read and write `.txt` script files                                                                                 |
+| Preview     | Preview Selection / Preview All Text            | See [Chapter 8](#8-preview)                                                                                        |
 
 All inserts happen **at the cursor position** and keep the focus in the editor for continuous typing.
 
@@ -379,10 +379,10 @@ The editor is built as a transparent `textarea` over a synchronized highlight la
 
 The **Audio Extras** panel sits below Voice Settings and hosts three local audio tracks:
 
-| Track | Playback |
-| --- | --- |
-| Intro | Played once **before** the narration |
-| Outro | Played once **after** the narration |
+| Track            | Playback                                                             |
+| ---------------- | -------------------------------------------------------------------- |
+| Intro            | Played once **before** the narration                                 |
+| Outro            | Played once **after** the narration                                  |
 | Background Music | Mixed **under** the narration; loops if shorter, truncated if longer |
 
 Each track has an independent volume slider (0–100%):
@@ -404,12 +404,12 @@ Click **Preview Selection** (after selecting text) or **Preview All Text**:
 2. The app runs the exact same pipeline as a real export (extras included) but only writes a temporary WAV under the system temp directory;
 3. The **Audio Preview** dialog opens:
 
-| Control | Description |
-| --- | --- |
-| Seek bar & time | Drag to jump; shows `current / total` |
-| Play / Pause / Stop | Basic transport controls |
-| Volume | Per-player volume (default 80%) |
-| Status | Loading / Ready / Playing / Paused / Stopped / Finished |
+| Control             | Description                                             |
+| ------------------- | ------------------------------------------------------- |
+| Seek bar & time     | Drag to jump; shows `current / total`                   |
+| Play / Pause / Stop | Basic transport controls                                |
+| Volume              | Per-player volume (default 80%)                         |
+| Status              | Loading / Ready / Playing / Paused / Stopped / Finished |
 
 - Closing the dialog stops playback and releases the temporary file;
 - A preview never modifies what is in the editor.
@@ -447,12 +447,12 @@ Click **Preview Selection** (after selecting text) or **Preview All Text**:
 
 ### 9.4 Formats & Encoders
 
-| Format | Encoder | Notes |
-| --- | --- | --- |
-| MP3 | `libmp3lame` (quality q2) | lossy, small; uniformly output at 44.1 kHz (MPEG-1), the most subtitle/lyrics-sync friendly, **default format** |
-| OGG | `libvorbis` (quality q4) | |
-| FLAC | `flac` | lossless |
-| WAV | written directly | IEEE 32-bit float, stereo, 24 kHz |
+| Format | Encoder                   | Notes                                                                                                           |
+| ------ | ------------------------- | --------------------------------------------------------------------------------------------------------------- |
+| MP3    | `libmp3lame` (quality q2) | lossy, small; uniformly output at 44.1 kHz (MPEG-1), the most subtitle/lyrics-sync friendly, **default format** |
+| OGG    | `libvorbis` (quality q4)  |                                                                                                                 |
+| FLAC   | `flac`                    | lossless                                                                                                        |
+| WAV    | written directly          | IEEE 32-bit float, stereo, 24 kHz                                                                               |
 
 Internal pipeline: Edge TTS streams MP3 → ffmpeg decodes to 24 kHz stereo 32-bit float PCM → silence and beeps are concatenated (subtitle timestamps collected at the same time) → audio extras are mixed → 1 s of trailing silence is appended → the final format is encoded (MP3 resampled to 44.1 kHz). Everything is done by the **bundled ffmpeg**; no system tools are required.
 
@@ -460,10 +460,10 @@ Internal pipeline: Edge TTS streams MP3 → ffmpeg decodes to 24 kHz stereo 32-b
 
 Subtitles can be exported together with the audio in two formats:
 
-| Format | Use case | Role label |
-| --- | --- | --- |
-| LRC | music player lyrics panels, line-by-line karaoke scrolling | in-line prefix `【A】` (full-width brackets) |
-| SRT | standard subtitle track for video players and editors | text prefix `[A] ` |
+| Format | Use case                                                   | Role label                                   |
+| ------ | ---------------------------------------------------------- | -------------------------------------------- |
+| LRC    | music player lyrics panels, line-by-line karaoke scrolling | in-line prefix `【A】` (full-width brackets) |
+| SRT    | standard subtitle track for video players and editors      | text prefix `[A] `                           |
 
 How alignment works: subtitle timestamps are **not estimated from speaking speed** — they are collected during the audio **concatenation stage by counting PCM samples** (pauses, beeps, intro/outro all advance the timeline, but only speech segments produce subtitle lines), and the actual speech start/end inside each segment is located via energy detection. The result is sample-aligned with the exported audio. When an intro/outro is present, all subtitle times are shifted automatically.
 
@@ -522,20 +522,20 @@ Arabic is written right-to-left. Choosing Arabic switches the entire UI (menus, 
 
 ## 12. Keyboard Shortcuts
 
-| Shortcut | Action |
-| --- | --- |
-| `Ctrl/Cmd + O` | Open a text file |
-| `Ctrl/Cmd + S` | Save the text |
-| `Ctrl/Cmd + Shift + O` | Load voice config (JSON) |
-| `Ctrl/Cmd + Shift + S` | Save voice config (JSON) |
-| `Ctrl/Cmd + Z` | Undo |
-| `Ctrl/Cmd + Y` | Redo |
-| `Ctrl/Cmd + X` / `C` / `V` | Cut / Copy / Paste |
-| `Ctrl/Cmd + F` | Find (open the find bar) |
-| `Ctrl/Cmd + H` | Replace (open replace mode) |
-| `Alt + F4` | Quit (Windows/Linux) |
-| `F1` | Open the Help dialog |
-| `F12` | Toggle DevTools (development builds only) |
+| Shortcut                   | Action                                    |
+| -------------------------- | ----------------------------------------- |
+| `Ctrl/Cmd + O`             | Open a text file                          |
+| `Ctrl/Cmd + S`             | Save the text                             |
+| `Ctrl/Cmd + Shift + O`     | Load voice config (JSON)                  |
+| `Ctrl/Cmd + Shift + S`     | Save voice config (JSON)                  |
+| `Ctrl/Cmd + Z`             | Undo                                      |
+| `Ctrl/Cmd + Y`             | Redo                                      |
+| `Ctrl/Cmd + X` / `C` / `V` | Cut / Copy / Paste                        |
+| `Ctrl/Cmd + F`             | Find (open the find bar)                  |
+| `Ctrl/Cmd + H`             | Replace (open replace mode)               |
+| `Alt + F4`                 | Quit (Windows/Linux)                      |
+| `F1`                       | Open the Help dialog                      |
+| `F12`                      | Toggle DevTools (development builds only) |
 
 Inside the find/replace inputs: `Enter` next, `Shift + Enter` previous, `Esc` close.
 
@@ -608,18 +608,18 @@ Mark a span of text with `[happy]`, `[sad]`, `[angry]`, `[gentle]`, `[excited]`,
 
 ## 14. Troubleshooting
 
-| Symptom | Likely cause | Fix |
-| --- | --- | --- |
-| "Cannot connect" on startup | No network / system proxy off | Check the network and proxy; the app needs Edge TTS and update sources |
-| "Edge TTS server error (5xx)" while generating | Temporary Microsoft-side failure or regional issue | Retry later (backoff is automatic); try another network if it persists |
-| A role's voice is unclear | Voice or settings mismatch | Tune that role's volume/rate; lower BGM volume if it competes |
-| "Failed to load extra audio" | Unsupported format or corrupt file | Retry with a common format (MP3/WAV) or re-encode first |
-| Cached audio seems stale | Settings changed → cache key changed | Expected behavior; no cleanup needed, LRU prunes automatically |
-| Lyrics/subtitles out of sync with audio | The player cached an old subtitle file, or its lyrics engine is buggy | Fully quit and reopen the player; or cross-check with a standard player (NetEase Cloud Music, VLC, etc.) |
-| Menus switch back to the system language | Locale preference reset / first launch | Re-pick it in the Language menu; the choice persists |
-| Cloud voices don't show / "credentials not configured" | Not enabled in Settings → Cloud Speech Services, or credentials failed the connection test; or you're in "Offline only" mode | Enable the provider, verify credentials and click Test Connection; make sure the offline strategy is not "Offline only" |
-| Azure voices don't show / Azure synthesis fails | Azure not enabled in Settings → Cloud Speech Services, or the key + region/endpoint failed the connection test; or you're in "Offline only" mode | Enable Azure, verify the key and region/endpoint and click Test connection; make sure the offline strategy is not "Offline only" |
-| Need environment info to report an issue | — | Open Help → Diagnostics to copy version / platform / binary paths / cache / model list in one click |
+| Symptom                                                | Likely cause                                                                                                                                     | Fix                                                                                                                              |
+| ------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------- |
+| "Cannot connect" on startup                            | No network / system proxy off                                                                                                                    | Check the network and proxy; the app needs Edge TTS and update sources                                                           |
+| "Edge TTS server error (5xx)" while generating         | Temporary Microsoft-side failure or regional issue                                                                                               | Retry later (backoff is automatic); try another network if it persists                                                           |
+| A role's voice is unclear                              | Voice or settings mismatch                                                                                                                       | Tune that role's volume/rate; lower BGM volume if it competes                                                                    |
+| "Failed to load extra audio"                           | Unsupported format or corrupt file                                                                                                               | Retry with a common format (MP3/WAV) or re-encode first                                                                          |
+| Cached audio seems stale                               | Settings changed → cache key changed                                                                                                             | Expected behavior; no cleanup needed, LRU prunes automatically                                                                   |
+| Lyrics/subtitles out of sync with audio                | The player cached an old subtitle file, or its lyrics engine is buggy                                                                            | Fully quit and reopen the player; or cross-check with a standard player (NetEase Cloud Music, VLC, etc.)                         |
+| Menus switch back to the system language               | Locale preference reset / first launch                                                                                                           | Re-pick it in the Language menu; the choice persists                                                                             |
+| Cloud voices don't show / "credentials not configured" | Not enabled in Settings → Cloud Speech Services, or credentials failed the connection test; or you're in "Offline only" mode                     | Enable the provider, verify credentials and click Test Connection; make sure the offline strategy is not "Offline only"          |
+| Azure voices don't show / Azure synthesis fails        | Azure not enabled in Settings → Cloud Speech Services, or the key + region/endpoint failed the connection test; or you're in "Offline only" mode | Enable Azure, verify the key and region/endpoint and click Test connection; make sure the offline strategy is not "Offline only" |
+| Need environment info to report an issue               | —                                                                                                                                                | Open Help → Diagnostics to copy version / platform / binary paths / cache / model list in one click                              |
 
 ---
 
@@ -690,18 +690,18 @@ tts_multivoice_audio_generator/
 
 ## 16. Technology Stack
 
-| Layer | Technology |
-| --- | --- |
-| Framework | Electron 39, electron-vite 5 |
-| Renderer | Vue 3.5 (Composition API + `<script setup>`), TypeScript 5.9 |
-| Synthesis | `edge-tts-universal` (Edge online), Piper (offline), Google / iFlytek / Volcengine (cloud TTS, optional) |
-| Credential encryption | Electron `safeStorage` (OS keychain) encrypts cloud-provider credentials at rest |
-| Dependency patching | `patch-package` (postinstall applies `patches/`, fixes the edge-tts endpoint) |
-| Audio | `ffmpeg-static` (bundled ffmpeg binary) |
-| Persistence | `electron-store` |
-| Updates | `electron-updater` |
-| Tests | `vitest` (unit) + `@playwright/test` (E2E, driving Electron) |
-| Static checks | ESLint 9 + Prettier + TypeScript strict (`noUnusedLocals`) |
+| Layer                 | Technology                                                                                               |
+| --------------------- | -------------------------------------------------------------------------------------------------------- |
+| Framework             | Electron 39, electron-vite 5                                                                             |
+| Renderer              | Vue 3.5 (Composition API + `<script setup>`), TypeScript 5.9                                             |
+| Synthesis             | `edge-tts-universal` (Edge online), Piper (offline), Google / iFlytek / Volcengine (cloud TTS, optional) |
+| Credential encryption | Electron `safeStorage` (OS keychain) encrypts cloud-provider credentials at rest                         |
+| Dependency patching   | `patch-package` (postinstall applies `patches/`, fixes the edge-tts endpoint)                            |
+| Audio                 | `ffmpeg-static` (bundled ffmpeg binary)                                                                  |
+| Persistence           | `electron-store`                                                                                         |
+| Updates               | `electron-updater`                                                                                       |
+| Tests                 | `vitest` (unit) + `@playwright/test` (E2E, driving Electron)                                             |
+| Static checks         | ESLint 9 + Prettier + TypeScript strict (`noUnusedLocals`)                                               |
 
 ## 17. Requirements & Local Development
 
@@ -746,23 +746,23 @@ npm test
 
 Coverage:
 
-| Module | What is covered |
-| --- | --- |
-| `textParser` | Marker parsing, role switching (A–O), tone tags, pauses, beeps, edge cases (`[X]` kept as text, empty input, consecutive markers) |
-| `roleIds` | Role constants A–O, default-enabled set (A–D), max count (15) and add/remove boundaries |
-| `applyTone` | Six tones → rate/volume/pitch offset folding, superposition & clamping, nesting precedence |
-| `voiceGroups` | Language-first grouping/sorting, same-language merge, stable order |
-| `voiceDisplay` | Person/region/gender formatting and fallbacks |
-| `audioProcessor` | Silence, beep with fades, PCM concat, loop-to-length, mixing hard-clip, gain scaling |
-| `subtitles` | LRC / SRT formatting, timestamp format and rollover, role prefixes (【A】 / [A]), line folding, empty-input edges |
-| `tts/segmentCache` + `tts/segmentSynthesizer` | Segment cache key stability (incl. version prefix), backoff table ±20% jitter, stop interruption, inter-segment cooldown state machine, word-boundary spoken-tail alignment check |
-| `tts/piper/*` (piperModels / piperProvider / piperStrategy) | Model catalog validation, multi-speaker default speaker, offline-strategy source selection |
-| `tts/cloud/*` (googleProvider / xfyunProvider / volcProvider / proxy) | Request construction, catalog parsing, proxying and retries for the three cloud providers |
-| `toneRender` | Tone → Azure `style` mapping (`cheerful`/`sad`/`angry`/`gentle`/`excited`/`calm`), `StyleList` capability gating (falls back to `applyTone` when the style is unsupported), Azure SSML construction with XML escaping |
-| `tts/azure/*` (azureProvider) | Endpoint resolution (global `*.microsoft.com` vs. China `*.azure.cn`, custom-endpoint precedence) and Azure connection-test wiring |
-| `ttsService` | Synthesis pipeline orchestration and segment scheduling |
-| `updatePrompt` | Per-version persistence semantics of "skip this version"; manual checks ignoring the skip preference |
-| `updateFeed` | Simplified-Chinese locale → GitCode-first source order, GitHub-first elsewhere, two-way fallback (incl. HTML-page detection), dual-source failure, platform → latest*.yml mapping |
+| Module                                                                | What is covered                                                                                                                                                                                                       |
+| --------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `textParser`                                                          | Marker parsing, role switching (A–O), tone tags, pauses, beeps, edge cases (`[X]` kept as text, empty input, consecutive markers)                                                                                     |
+| `roleIds`                                                             | Role constants A–O, default-enabled set (A–D), max count (15) and add/remove boundaries                                                                                                                               |
+| `applyTone`                                                           | Six tones → rate/volume/pitch offset folding, superposition & clamping, nesting precedence                                                                                                                            |
+| `voiceGroups`                                                         | Language-first grouping/sorting, same-language merge, stable order                                                                                                                                                    |
+| `voiceDisplay`                                                        | Person/region/gender formatting and fallbacks                                                                                                                                                                         |
+| `audioProcessor`                                                      | Silence, beep with fades, PCM concat, loop-to-length, mixing hard-clip, gain scaling                                                                                                                                  |
+| `subtitles`                                                           | LRC / SRT formatting, timestamp format and rollover, role prefixes (【A】 / [A]), line folding, empty-input edges                                                                                                     |
+| `tts/segmentCache` + `tts/segmentSynthesizer`                         | Segment cache key stability (incl. version prefix), backoff table ±20% jitter, stop interruption, inter-segment cooldown state machine, word-boundary spoken-tail alignment check                                     |
+| `tts/piper/*` (piperModels / piperProvider / piperStrategy)           | Model catalog validation, multi-speaker default speaker, offline-strategy source selection                                                                                                                            |
+| `tts/cloud/*` (googleProvider / xfyunProvider / volcProvider / proxy) | Request construction, catalog parsing, proxying and retries for the three cloud providers                                                                                                                             |
+| `toneRender`                                                          | Tone → Azure `style` mapping (`cheerful`/`sad`/`angry`/`gentle`/`excited`/`calm`), `StyleList` capability gating (falls back to `applyTone` when the style is unsupported), Azure SSML construction with XML escaping |
+| `tts/azure/*` (azureProvider)                                         | Endpoint resolution (global `*.microsoft.com` vs. China `*.azure.cn`, custom-endpoint precedence) and Azure connection-test wiring                                                                                    |
+| `ttsService`                                                          | Synthesis pipeline orchestration and segment scheduling                                                                                                                                                               |
+| `updatePrompt`                                                        | Per-version persistence semantics of "skip this version"; manual checks ignoring the skip preference                                                                                                                  |
+| `updateFeed`                                                          | Simplified-Chinese locale → GitCode-first source order, GitHub-first elsewhere, two-way fallback (incl. HTML-page detection), dual-source failure, platform → latest*.yml mapping                                     |
 
 Design rule: core business logic is extracted into **Electron-free pure functions/classes** (e.g. `updateFeed.ts`, the backoff helpers in `tts/segmentSynthesizer.ts`) so it can be unit-tested with injected mocks.
 
@@ -776,12 +776,12 @@ npm run test:e2e
 
 Coverage:
 
-| Spec | What is covered |
-| --- | --- |
-| `e2e/agreement.spec.ts` | First-run agreement dialog shown; ESC / mask click cannot bypass it; decline quits the app; relaunch re-prompts unless "do not show again" is checked (then the main UI opens directly) |
-| `e2e/language.spec.ts` | Native Language menu switching (clicked programmatically via the main-process Menu API), live UI text switch, preference restored after relaunch |
-| `e2e/editor-markers.spec.ts` | Inserting role tags `[A]`–`[O]` (incl. "More Roles"), tone-tag insertion, custom millisecond pauses, beep `[R]`, quick pauses, and mixing tags with typed text |
-| `e2e/offline-strategy.spec.ts` | Voice dropdown and synthesis behavior switching across the three offline strategies (online first / online only / offline only) |
+| Spec                           | What is covered                                                                                                                                                                         |
+| ------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `e2e/agreement.spec.ts`        | First-run agreement dialog shown; ESC / mask click cannot bypass it; decline quits the app; relaunch re-prompts unless "do not show again" is checked (then the main UI opens directly) |
+| `e2e/language.spec.ts`         | Native Language menu switching (clicked programmatically via the main-process Menu API), live UI text switch, preference restored after relaunch                                        |
+| `e2e/editor-markers.spec.ts`   | Inserting role tags `[A]`–`[O]` (incl. "More Roles"), tone-tag insertion, custom millisecond pauses, beep `[R]`, quick pauses, and mixing tags with typed text                          |
+| `e2e/offline-strategy.spec.ts` | Voice dropdown and synthesis behavior switching across the three offline strategies (online first / online only / offline only)                                                         |
 
 Implementation notes:
 
@@ -833,14 +833,14 @@ Platform notes:
 
 The renderer subscribes via `onUpdateEvent`:
 
-| Event | Payload | UI behavior |
-| --- | --- | --- |
-| `checking` | — | "Checking for updates..." |
-| `available` | version / releaseDate | Pop the UpdateDialog (Update Now / Remind Later / Skip This Version) |
-| `not-available` | version / manual | Show "already up to date" **only when manual** |
-| `download-progress` | percent / bytesPerSecond / total / transferred | Show download progress |
-| `downloaded` | version | Offer restart-to-install |
-| `error` | manual | "Check failed" prompt, shown **only when manual** (silent startup failures stay quiet); details stay in the main-process log |
+| Event               | Payload                                        | UI behavior                                                                                                                  |
+| ------------------- | ---------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `checking`          | —                                              | "Checking for updates..."                                                                                                    |
+| `available`         | version / releaseDate                          | Pop the UpdateDialog (Update Now / Remind Later / Skip This Version)                                                         |
+| `not-available`     | version / manual                               | Show "already up to date" **only when manual**                                                                               |
+| `download-progress` | percent / bytesPerSecond / total / transferred | Show download progress                                                                                                       |
+| `downloaded`        | version                                        | Offer restart-to-install                                                                                                     |
+| `error`             | manual                                         | "Check failed" prompt, shown **only when manual** (silent startup failures stay quiet); details stay in the main-process log |
 
 - Renderer-invokable update IPC: `update:check` (manual check), `update:download` (triggers the download after dialog confirmation), `update:skip-version` (persists "skip this version"), `update:install` (quit and install);
 - The error payload is intentionally **not forwarded verbatim**, so HTML/stacks never leak into the UI;
@@ -935,12 +935,12 @@ Each release prepends a section to `UPGRADE.md` / `UPGRADE_CN.md` (categorized: 
 
 ## A. Useful Links
 
-| Resource | URL |
-| --- | --- |
+| Resource                   | URL                                                          |
+| -------------------------- | ------------------------------------------------------------ |
 | Project homepage (AtomGit) | https://atomgit.com/pollybird/tts_multivoice_audio_generator |
-| GitHub mirror | https://github.com/pollybird/tts_multivoice_audio_generator |
-| Releases / downloads | Release pages on each platform |
-| Company website | https://www.tzzhy.cn/ |
+| GitHub mirror              | https://github.com/pollybird/tts_multivoice_audio_generator  |
+| Releases / downloads       | Release pages on each platform                               |
+| Company website            | https://www.tzzhy.cn/                                        |
 
 ## B. License & Copyright
 
@@ -953,22 +953,23 @@ Each release prepends a section to `UPGRADE.md` / `UPGRADE_CN.md` (categorized: 
 
 ## C. Version History
 
-| Version | Highlights |
-| --- | --- |
+| Version | Highlights                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| ------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| v2.0.11 | **Azure → Edge → Piper degradation**: when Azure is the active online engine and a segment fails after retries, it degrades to Edge (same Microsoft neural voices, still online) before falling back to the offline Piper engine, preserving natural online speech as long as possible (Azure-only, since other cloud voices have no Edge equivalent); **pause markers `[n]` clamped to 10–10000 ms** at parse time (matching the editor limits), fixing a crash from pasted out-of-range pauses such as `[9999999999]`; new `tts.edgeFallback` i18n key in all 9 packs; 4 new pause-clamp unit tests, suite up to 246                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | v2.0.10 | **Azure Speech** can replace the default Edge online engine + voice catalog (Settings → Cloud Speech Services; 31 global + 3 China/21Vianet regions auto-resolve to `*.tts.speech.azure.cn`, custom endpoint takes precedence; live `voices/list` with `StyleList`); six tone tags render natively as Azure SSML `<mstts:express-as>` when the voice's `StyleList` supports the style, otherwise falling back to prosody offsets; subscription key encrypted at rest via `safeStorage`; retries capped at 3 with an isolated `azure` cache dimension. Role cap raised from 4 to **15 (A–O)**, A–D still enabled by default; `RoleId`/constants/textParser/editor highlighting all cover A–O; Role Settings switched to a grid layout with "Add Role / Remove Role" buttons (disabled with a hint at the 15 cap); editor toolbar gains a "More Roles" dropdown to insert E–O; `activeRoleIds` and `roleSettings` persist across restarts; loading a config with E–O auto-expands the role list; i18n gains `roles.*`; new `tests/roleIds.test.ts` / `tests/toneRender.test.ts` / `tests/azureProvider.test.ts`, unit tests up to 243 |
-| v2.0.9 | Cloud-provider credentials are now encrypted at rest via Electron **`safeStorage` (OS keychain)** (transparent encrypt/decrypt in getSetting/setSetting; enable switches stay plaintext; falls back to plaintext when unavailable; a failed decrypt is treated as a historical-plaintext migration; empty strings are not encrypted); removed the accidentally-installed `build` dependency; **macOS artifacts changed from zip to dmg**, release workflow split into `build-linux-win` + `build-mac` jobs |
-| v2.0.8 | Added three cloud TTS providers (**Google / iFlytek / Volcengine**), configured via the **Settings → Cloud Speech Services** dialog (enable switch + fields + one-click connection test); enabled voices appear in role dropdowns as an optgroup (`google:`/`xfyun:`/`volc:` prefixes), sharing the synthesis pipeline and disk cache, paid-API failures retried up to 3 times, cloud voices hidden in offline-only mode; added **tone tags** `[happy][sad][angry][gentle][excited][calm]…[/tone]` (nestable, folded into prosody offsets applied on top of role settings and clamped to the slider range, works with every engine); editor toolbar gains a tone picker + insert-tone button with dedicated highlighting; Edge TTS endpoint migration fixed via patch-package; Windows installer self-signed code signing (SHA-256 + DigiCert RFC3161 timestamp) |
-| v2.0.7 | New **Help → Diagnostics** native dialog (version/platform/FFmpeg·Piper paths/eSpeak dir/cache usage/downloaded models, Copy button, localized in 9 languages); unified `EDGE_TTS_DEBUG=1` switch (per-segment synthesis source + sample count logging); Piper multi-speaker models default to `--speaker 0`; offline synthesis passes raw PCM straight through; new `scripts/sync-piper-catalog.mjs` (`--dry-run`/`--check`); hardened model downloads (`.part` + Range + mirror fallback + MD5/magic-number validation + resumable UI + cleanup on delete); `audioProcessor` split into a directory; new offline-strategy E2E specs and vitest cases |
-| v2.0.6 | **Offline engine** (bundled Piper TTS: curated one-model-per-language catalog covering 53 language families, mirror-first downloads with size validation, **Settings → Offline Engine** dialog; three strategies — online first / online only / offline only, with offline-only voice dropdowns switching to local models); **check-update hardening** (lazy feed resolution with TTL cache, GitCode WAF HEAD-401 workaround via an empty token header, automatic fallback to the other source on failure, error prompt only for manual checks); fixed downloaded offline models still showing "not downloaded" (double-extension path bug) |
-| v2.0.5 | **Synchronized subtitles** (LRC / SRT subtitles generated alongside the audio, timestamps sample-aligned via PCM sample counting; LRC role prefixes use full-width 【】 so they are never mistaken for word-by-word time tags); **update confirmation dialog** (a newly found version pops a three-way dialog: Update Now / Remind Later / Skip This Version, persisted per version, `autoDownload` disabled); **TTS provider abstraction** (`tts/provider/` interface + default implementation injected, an extension point reserved for offline engines); default export format changed to MP3 with uniform 44.1 kHz output; triple synthesis integrity check (adds the word-boundary spoken-tail alignment criterion, cache keys versioned to v3); 1 second of trailing silence appended; fixed the Generate button not restoring after stopping a task |
-| v2.0.4 | **TTS main-process modularization** (`ttsService.ts` split into `voiceCatalog` / `segmentCache` / `segmentSynthesizer` modules, public API unchanged); **Playwright/Electron E2E tests** (9 cases: agreement gate, language menu, marker insertion) with Xvfb in CI; fixed App.vue IPC subscriptions being registered after `await listVoices()` (language-switch broadcast could be lost); bilingual Issue / PR templates and Code of Conduct; README badges + product screenshot |
-| v2.0.3 | **Persisted language switching** (editor dropdown replaced by the "Language" menu radio items; choice saved); **first-launch User Agreement gate** (mandatory modal, persisted with "Do not show again"); **manual check feedback** ("already up to date" only for manual checks, silent startup check stays quiet); feed probing extracted into a mockable pure module (15 tests); CI (typecheck/lint/test) and automated release workflows; GitCode mirror script (`scripts/publish-gitcode.mjs`) |
-| v2.0.2 | **Auto-update** (GitHub primary + GitCode fallback); **runtime language switching** (editor dropdown in v2.0.2, moved to the native menu in v2.0.3); **Arabic (RTL) and Traditional Chinese**; fixed update-error content leaking into the status bar; agreement clause 4 aligned with AGPL-3.0 |
-| v2.0.1 | Fixed hard-coded Chinese "已停止" in the preview dialog; `readAudioFile` IPC now validates an audio-extension allowlist; introduced vitest unit tests; full Prettier pass |
-| v2.0.0 | Audio extras (intro/outro/BGM); maximized window by default; cross-platform dual-arch builds (Win NSIS / macOS DMG+ZIP / Linux AppImage+deb+rpm); bundled ffmpeg |
+| v2.0.9  | Cloud-provider credentials are now encrypted at rest via Electron **`safeStorage` (OS keychain)** (transparent encrypt/decrypt in getSetting/setSetting; enable switches stay plaintext; falls back to plaintext when unavailable; a failed decrypt is treated as a historical-plaintext migration; empty strings are not encrypted); removed the accidentally-installed `build` dependency; **macOS artifacts changed from zip to dmg**, release workflow split into `build-linux-win` + `build-mac` jobs                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| v2.0.8  | Added three cloud TTS providers (**Google / iFlytek / Volcengine**), configured via the **Settings → Cloud Speech Services** dialog (enable switch + fields + one-click connection test); enabled voices appear in role dropdowns as an optgroup (`google:`/`xfyun:`/`volc:` prefixes), sharing the synthesis pipeline and disk cache, paid-API failures retried up to 3 times, cloud voices hidden in offline-only mode; added **tone tags** `[happy][sad][angry][gentle][excited][calm]…[/tone]` (nestable, folded into prosody offsets applied on top of role settings and clamped to the slider range, works with every engine); editor toolbar gains a tone picker + insert-tone button with dedicated highlighting; Edge TTS endpoint migration fixed via patch-package; Windows installer self-signed code signing (SHA-256 + DigiCert RFC3161 timestamp)                                                                                                                                                                                                                                                                    |
+| v2.0.7  | New **Help → Diagnostics** native dialog (version/platform/FFmpeg·Piper paths/eSpeak dir/cache usage/downloaded models, Copy button, localized in 9 languages); unified `EDGE_TTS_DEBUG=1` switch (per-segment synthesis source + sample count logging); Piper multi-speaker models default to `--speaker 0`; offline synthesis passes raw PCM straight through; new `scripts/sync-piper-catalog.mjs` (`--dry-run`/`--check`); hardened model downloads (`.part` + Range + mirror fallback + MD5/magic-number validation + resumable UI + cleanup on delete); `audioProcessor` split into a directory; new offline-strategy E2E specs and vitest cases                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| v2.0.6  | **Offline engine** (bundled Piper TTS: curated one-model-per-language catalog covering 53 language families, mirror-first downloads with size validation, **Settings → Offline Engine** dialog; three strategies — online first / online only / offline only, with offline-only voice dropdowns switching to local models); **check-update hardening** (lazy feed resolution with TTL cache, GitCode WAF HEAD-401 workaround via an empty token header, automatic fallback to the other source on failure, error prompt only for manual checks); fixed downloaded offline models still showing "not downloaded" (double-extension path bug)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
+| v2.0.5  | **Synchronized subtitles** (LRC / SRT subtitles generated alongside the audio, timestamps sample-aligned via PCM sample counting; LRC role prefixes use full-width 【】 so they are never mistaken for word-by-word time tags); **update confirmation dialog** (a newly found version pops a three-way dialog: Update Now / Remind Later / Skip This Version, persisted per version, `autoDownload` disabled); **TTS provider abstraction** (`tts/provider/` interface + default implementation injected, an extension point reserved for offline engines); default export format changed to MP3 with uniform 44.1 kHz output; triple synthesis integrity check (adds the word-boundary spoken-tail alignment criterion, cache keys versioned to v3); 1 second of trailing silence appended; fixed the Generate button not restoring after stopping a task                                                                                                                                                                                                                                                                          |
+| v2.0.4  | **TTS main-process modularization** (`ttsService.ts` split into `voiceCatalog` / `segmentCache` / `segmentSynthesizer` modules, public API unchanged); **Playwright/Electron E2E tests** (9 cases: agreement gate, language menu, marker insertion) with Xvfb in CI; fixed App.vue IPC subscriptions being registered after `await listVoices()` (language-switch broadcast could be lost); bilingual Issue / PR templates and Code of Conduct; README badges + product screenshot                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| v2.0.3  | **Persisted language switching** (editor dropdown replaced by the "Language" menu radio items; choice saved); **first-launch User Agreement gate** (mandatory modal, persisted with "Do not show again"); **manual check feedback** ("already up to date" only for manual checks, silent startup check stays quiet); feed probing extracted into a mockable pure module (15 tests); CI (typecheck/lint/test) and automated release workflows; GitCode mirror script (`scripts/publish-gitcode.mjs`)                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
+| v2.0.2  | **Auto-update** (GitHub primary + GitCode fallback); **runtime language switching** (editor dropdown in v2.0.2, moved to the native menu in v2.0.3); **Arabic (RTL) and Traditional Chinese**; fixed update-error content leaking into the status bar; agreement clause 4 aligned with AGPL-3.0                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| v2.0.1  | Fixed hard-coded Chinese "已停止" in the preview dialog; `readAudioFile` IPC now validates an audio-extension allowlist; introduced vitest unit tests; full Prettier pass                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
+| v2.0.0  | Audio extras (intro/outro/BGM); maximized window by default; cross-platform dual-arch builds (Win NSIS / macOS DMG+ZIP / Linux AppImage+deb+rpm); bundled ffmpeg                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 
 Full changelogs live in `UPGRADE.md` / `UPGRADE_CN.md` at the repository root.
 
 ---
 
-*This manual is written against v2.0.10. On-screen labels follow the selected language; wording may differ from the screenshots described here.*
+_This manual is written against v2.0.11. On-screen labels follow the selected language; wording may differ from the screenshots described here._

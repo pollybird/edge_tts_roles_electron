@@ -2,6 +2,20 @@
 
 > **Renamed (Dec 2026):** this project was renamed from **Edge-TTS Multi-Voice Audio Generator** to **TTS Multi-Voice Audio Generator**, and the repository from `edge_tts_roles_electron` to `tts_multivoice_audio_generator`. Only the project / UI display names and the repository slug changed; the default engine is still Microsoft Edge TTS and internal identifiers (`edge-tts-roles`) are unchanged. Entries below retain their original historical wording.
 
+## v2.0.11
+
+### Improvements
+
+- **Azure degradation chain extended to Edge** — when Azure Speech is the active online engine and a segment fails after its 3 retries (`CLOUD_MAX_ATTEMPTS`), synthesis now tries **Edge** (the same Microsoft neural voices, still online) before falling back to a downloaded **Piper** model under the **Online first** strategy. Previously an Azure failure dropped straight from a natural online voice to the mechanical offline voice. The Edge fallback reuses Edge's normal retry budget (`DEFAULT_MAX_ATTEMPTS`, 15) and its existing disk cache, and the tone is re-folded via `applyTone` because Edge does not support Azure's native `<mstts:express-as>`. This chain is Azure-only: Azure and Edge share the same neural voice catalog, so a voice short name (e.g. `zh-CN-XiaoxiaoNeural`) resolves on both, while Google / iFlytek / Volcengine voices have no equivalent in Edge and would otherwise swap to an unrelated speaker — so those providers keep failing fast. A new `tts.edgeFallback` progress message (localized in all 9 packs) is shown when the Azure → Edge step triggers. Both `generate` and `preview` share the same pipeline, so the chain applies to both.
+
+### Fixes
+
+- **Pause marker range clamping** — millisecond pause markers `[n]` are clamped to `[10, 10000]` ms at parse time in `parseText` (`src/shared/textParser.ts`), matching the editor toolbar's pause input `min` / `max`. The text-paste path bypasses the UI validation, so a pasted `[9999999999]` previously made `createSilence` (`src/main/audioProcessor/pcmOps.ts`) allocate a `Float32Array` of ~2.4 × 10¹¹ samples and crash the process with an OOM. `MIN_PAUSE_MS` / `MAX_PAUSE_MS` are exported from `textParser.ts` as the single source of truth, and `createSilence` clamps defensively again as a second layer so no caller can trigger the crash.
+
+### Engineering
+
+- **Testing** — `tests/textParser.test.ts` gains 4 pause-clamp cases (oversized value, 20-digit overflow, undersized value, boundary values 10 / 10000); full suite: **246 cases passing** (19 files), no new `typecheck` / `lint` errors.
+
 ## v2.0.10
 
 ### New Features
@@ -145,7 +159,7 @@
 
 ### Bug Fixes
 
-- **App.vue IPC subscription timing**: all IPC subscriptions (`onProgress`, `onFinished`, `onError`, `onLocaleChanged`, `onMenuAction`, etc.) were previously registered *after* `await window.api.listVoices()`, so the `locale:changed` broadcast was lost when the voice list had not yet returned — language switching could silently fail shortly after first launch. Subscriptions are now registered synchronously at the top of `onMounted`, with async initialization moved into an IIFE. This regression was caught by the new E2E tests.
+- **App.vue IPC subscription timing**: all IPC subscriptions (`onProgress`, `onFinished`, `onError`, `onLocaleChanged`, `onMenuAction`, etc.) were previously registered _after_ `await window.api.listVoices()`, so the `locale:changed` broadcast was lost when the voice list had not yet returned — language switching could silently fail shortly after first launch. Subscriptions are now registered synchronously at the top of `onMounted`, with async initialization moved into an IIFE. This regression was caught by the new E2E tests.
 
 ### Repository
 

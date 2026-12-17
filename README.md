@@ -31,6 +31,7 @@ You write a plain-text script with lightweight markers (`[A]`, `[B]`, `[1000]`, 
 - **Offline engine (v2.0.6)** — neural TTS via a bundled [Piper](https://github.com/rhasspy/piper) runtime: download one curated model per language from a 53-language catalog (**Settings → Offline Engine**) and synthesize fully offline. **Online first** (default) falls back to a downloaded model per segment when the network keeps failing, **Online only** disables the engine, and **Offline only** switches the voice lists to downloaded models and never touches the network.
 - **Cloud speech providers (v2.0.8)** — bring your own credentials for **Google Cloud Text-to-Speech**, **iFlytek** and **Volcengine** (**Settings → Cloud Speech Services**, with a one-click connection test). Enabled providers appear as an extra voice group per role; synthesis shares the same caching/subtitle pipeline, and in **Offline only** mode cloud voices are hidden so text never leaves the machine.
 - **Azure Speech engine (v2.0.10)** — bring your own Azure Speech subscription key under **Settings → Cloud Speech Services** to replace the default Edge online engine and voice catalog (voices are fetched live via the Azure `voices/list` API, each carrying its `StyleList`). 31 global regions are supported, plus three Azure China (21Vianet) regions — `chinaeast2`, `chinanorth2`, `chinanorth3` — which automatically resolve to the sovereign `*.tts.speech.azure.cn` domain (a custom endpoint takes precedence). A one-click **Test connection** validates the key end-to-end; when Azure is not configured, the default Edge engine is used unchanged.
+- **Resilient synthesis (v2.0.11)** — when Azure is the active online engine and a segment fails after retries, it degrades to **Edge** (the same Microsoft neural voices, still online) before falling back to the offline Piper engine, so natural online speech is preserved as long as possible. Millisecond pause markers `[n]` are clamped to 10–10000 ms at parse time (matching the editor's input limits), so pasted text with an out-of-range pause such as `[9999999999]` can no longer crash the app.
 - **Tone tags (v2.0.8)** — six tone markers (`[happy]`, `[sad]`, `[angry]`, `[gentle]`, `[excited]`, `[calm]`) with closing tags shift rate / volume / pitch around the enclosed text. They layer on top of the role settings and work with every engine; the editor wraps the selection or inserts an empty pair for you. On Azure voices that advertise the matching style in their `StyleList`, the six tones render natively as SSML `<mstts:express-as>` (`cheerful` / `sad` / `angry` / `gentle` / `excited` / `calm`); otherwise they fall back to the rate/volume/pitch offset.
 - **Synchronized subtitles (v2.0.5)** — LRC / SRT subtitles are generated alongside the audio, timestamped sample-aligned to the exported file; LRC roles are prefixed with full-width 【A】 (SRT uses `[A]`), and intro/outro audio automatically shifts the times.
 - **Audio extras (v2.0.0)** — attach local audio files as **intro**, **outro** and **background music**, each with an independent 0–100 % volume control. Background music automatically loops for the duration of the narration.
@@ -43,12 +44,12 @@ You write a plain-text script with lightweight markers (`[A]`, `[B]`, `[1000]`, 
 
 ## Marker Syntax
 
-| Marker                  | Meaning                                                   |
-| ----------------------- | --------------------------------------------------------- |
-| `[A]` … `[O]`            | Switch to role A–O from this point on (default A–D; add more in Voice Settings) |
-| `[1000]`                | Insert a pause of `1000` milliseconds (any integer works) |
-| `[R]`                   | Insert a 500 ms / 1000 Hz beep                            |
-| `[happy]` … `[/happy]`  | Tone tag — shift rate / volume / pitch of the enclosed text; six tones: `happy`, `sad`, `angry`, `gentle`, `excited`, `calm` |
+| Marker                 | Meaning                                                                                                                      |
+| ---------------------- | ---------------------------------------------------------------------------------------------------------------------------- |
+| `[A]` … `[O]`          | Switch to role A–O from this point on (default A–D; add more in Voice Settings)                                              |
+| `[1000]`               | Insert a pause of `1000` milliseconds (any integer works)                                                                    |
+| `[R]`                  | Insert a 500 ms / 1000 Hz beep                                                                                               |
+| `[happy]` … `[/happy]` | Tone tag — shift rate / volume / pitch of the enclosed text; six tones: `happy`, `sad`, `angry`, `gentle`, `excited`, `calm` |
 
 Text before the first role marker is spoken by role A. An unclosed tone tag stays effective until the end of the text; a nested tone tag replaces the current one.
 
