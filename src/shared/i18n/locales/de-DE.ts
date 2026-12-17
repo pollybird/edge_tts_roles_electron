@@ -242,6 +242,8 @@ const deDE: LocalePack = {
       piperOffline: 'Rolle {role} wurde offline (Piper) synthetisiert',
       piperUnavailable:
         'Offline-Modell für Rolle {role} nicht verfügbar – bitte in Einstellungen → Offline-Engine ein Modell herunterladen',
+      edgeFallback:
+        'Azure-Synthese für Rolle {role} fehlgeschlagen, Fallback auf die Online-Engine Edge',
       piperFallback:
         'Onlinesynthese für Rolle {role} fehlgeschlagen, Offline-Engine (Piper) wird verwendet',
       unknownError: 'Unbekannter Fehler'

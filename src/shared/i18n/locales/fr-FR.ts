@@ -244,6 +244,8 @@ const frFR: LocalePack = {
       piperOffline: 'Rôle {role} synthétisé par le moteur hors ligne (Piper)',
       piperUnavailable:
         'Modèle hors ligne du rôle {role} indisponible — téléchargez un modèle dans Paramètres → Moteur hors ligne...',
+      edgeFallback:
+        'Échec de la synthèse Azure pour le rôle {role}, basculement vers le moteur en ligne Edge',
       piperFallback:
         'Échec de la synthèse en ligne pour le rôle {role}, basculement vers le moteur hors ligne (Piper)',
       unknownError: 'Erreur inconnue'

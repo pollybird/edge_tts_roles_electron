@@ -245,18 +245,50 @@ export class TtsService {
                 'azure'
               ).synthesize(seg.text, synthSettings, synthHooks, synthTone, voiceStyles)
               pcmSource = 'azure'
-            } catch (err) {
-              const piper =
-                strategy === 'fallback' ? this.tryCreatePiperSynth(baseSettings.voice) : null
-              if (!piper) throw err
-              progress(percent, t('tts.piperFallback', { role: seg.role }))
-              // 兜底走 Piper：语气按 applyTone 折叠（Piper 不支持原生情感）
-              pcm = await piper.synthesize(
-                seg.text,
-                applyTone(baseSettings, seg.tone ?? null),
-                synthHooks
-              )
-              pcmSource = 'piper'
+            } catch (azureErr) {
+              // 降级链：Azure（在线自然音）失败 → 先回退 Edge（同为在线自然音）→
+              // Edge 也失败才降级 Piper（离线机械音），避免自然音直接掉到机械音。
+              // Edge 回退沿用其默认重试预算（DEFAULT_MAX_ATTEMPTS），与 Edge 作主引擎时一致。
+              const edgeHooks = {
+                onRetry: (attempt: number, reason: string) =>
+                  progress(
+                    percent,
+                    t('tts.retrying', {
+                      role: seg.role,
+                      reason,
+                      attempt,
+                      max: DEFAULT_MAX_ATTEMPTS
+                    })
+                  ),
+                onCacheHit: () =>
+                  progress(
+                    percent,
+                    t('tts.cacheHit', { role: seg.role, index: segIndex, total: segments.length })
+                  )
+              }
+              try {
+                progress(percent, t('tts.edgeFallback', { role: seg.role }))
+                pcm = await this.synth.synthesize(
+                  seg.text,
+                  // Edge 不支持原生 tone：始终从 baseSettings 重新 applyTone 折叠，
+                  // 避免 supportsNative 路径下未折叠的 synthSettings 被直接复用
+                  applyTone(baseSettings, seg.tone ?? null),
+                  edgeHooks
+                )
+                pcmSource = 'edge'
+              } catch {
+                const piper =
+                  strategy === 'fallback' ? this.tryCreatePiperSynth(baseSettings.voice) : null
+                if (!piper) throw azureErr
+                progress(percent, t('tts.piperFallback', { role: seg.role }))
+                // 兜底走 Piper：语气按 applyTone 折叠（Piper 不支持原生情感）
+                pcm = await piper.synthesize(
+                  seg.text,
+                  applyTone(baseSettings, seg.tone ?? null),
+                  synthHooks
+                )
+                pcmSource = 'piper'
+              }
             }
           } else {
             // Edge 在线默认

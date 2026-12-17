@@ -255,6 +255,7 @@ const arSA: LocalePack = {
       piperOffline: 'تم تركيب دور {role} بواسطة المحرك غير المتصل (Piper)',
       piperUnavailable:
         'النموذج غير المتصل للدور {role} غير متاح؛ يرجى تنزيل النموذج المناسب من إعدادات المحرك غير المتصل',
+      edgeFallback: 'فشل توليف Azure للدور {role}، يتم الرجوع إلى محرك Edge عبر الإنترنت',
       piperFallback: 'فشل التركيب عبر الإنترنت للدور {role}، يتم استخدام المحرك غير المتصل (Piper)',
       unknownError: 'خطأ غير معروف'
     },

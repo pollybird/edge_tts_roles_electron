@@ -5,11 +5,13 @@
 
 import { readFile, writeFile } from 'fs/promises'
 import { createT } from '../../shared/i18n'
+import { MAX_PAUSE_MS } from '../../shared/textParser'
 import type { StereoPcm } from './types'
 
-/** 创建静音片段 */
+/** 创建静音片段（防御性 clamp：即便上游漏判也不会因超大时长 OOM 打崩进程） */
 export function createSilence(durationMs: number, sampleRate = 24000): StereoPcm {
-  const samples = Math.floor((sampleRate * durationMs) / 1000)
+  const safeMs = Math.min(Math.max(Number.isFinite(durationMs) ? durationMs : 0, 0), MAX_PAUSE_MS)
+  const samples = Math.floor((sampleRate * safeMs) / 1000)
   return { left: new Float32Array(samples), right: new Float32Array(samples), sampleRate }
 }
 

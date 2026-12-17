@@ -398,6 +398,7 @@ const zhCN: LocalePack = {
       piperOffline: '角色 {role} 由离线引擎（Piper）合成',
       piperUnavailable:
         '角色 {role} 的离线模型不可用：请到「设置 → 离线引擎设置」下载对应语言的模型',
+      edgeFallback: '角色 {role} 的 Azure 合成失败，正在回退到 Edge 在线引擎',
       piperFallback: '角色 {role} 在线合成失败，改用离线引擎（Piper）',
       unknownError: '未知错误'
     },

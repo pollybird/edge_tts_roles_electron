@@ -241,6 +241,7 @@ const esES: LocalePack = {
       piperOffline: 'Rol {role} sintetizado por el motor sin conexión (Piper)',
       piperUnavailable:
         'Modelo sin conexión del rol {role} no disponible: descargue un modelo en Configuración → Motor sin conexión...',
+      edgeFallback: 'Falló la síntesis de Azure del rol {role}, volviendo al motor en línea Edge',
       piperFallback:
         'Falló la síntesis en línea del rol {role}, usando el motor sin conexión (Piper)',
       unknownError: 'Error desconocido'

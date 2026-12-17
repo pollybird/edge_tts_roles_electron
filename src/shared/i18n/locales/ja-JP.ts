@@ -244,6 +244,8 @@ const jaJP: LocalePack = {
       piperOffline: '役割 {role} はオフラインエンジン（Piper）で合成しました',
       piperUnavailable:
         '役割 {role} のオフラインモデルを利用できません：「設定 → オフラインエンジン設定」から該当言語のモデルをダウンロードしてください',
+      edgeFallback:
+        '役割 {role} の Azure 合成に失敗したため、Edge オンラインエンジンにフォールバックします',
       piperFallback:
         '役割 {role} のオンライン合成に失敗したため、オフラインエンジン（Piper）を使用します',
       unknownError: '不明なエラー'

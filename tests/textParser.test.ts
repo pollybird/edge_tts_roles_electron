@@ -27,6 +27,22 @@ describe('parseText', () => {
     expect(parseText('[250]')).toEqual([{ type: 'pause', durationMs: 250 }])
   })
 
+  it('停顿时长超过上限 [9999999999] 被 clamp 到 MAX_PAUSE_MS（防 OOM）', () => {
+    // 粘贴路径不经 UI 校验：超大值必须在解析侧截断，否则 createSilence 分配超大 Float32Array 会崩
+    expect(parseText('[9999999999]')).toEqual([{ type: 'pause', durationMs: 10000 }])
+    expect(parseText('[99999999999999999999]')).toEqual([{ type: 'pause', durationMs: 10000 }])
+  })
+
+  it('停顿时长低于下限 [0]/[5] 被 clamp 到 MIN_PAUSE_MS', () => {
+    expect(parseText('[0]')).toEqual([{ type: 'pause', durationMs: 10 }])
+    expect(parseText('[5]')).toEqual([{ type: 'pause', durationMs: 10 }])
+  })
+
+  it('正常范围 [10]/[10000] 不被截断', () => {
+    expect(parseText('[10]')).toEqual([{ type: 'pause', durationMs: 10 }])
+    expect(parseText('[10000]')).toEqual([{ type: 'pause', durationMs: 10000 }])
+  })
+
   it('蜂鸣标记 [R]', () => {
     expect(parseText('[R]')).toEqual([{ type: 'beep' }])
   })

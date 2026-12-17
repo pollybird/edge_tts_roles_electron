@@ -1,6 +1,15 @@
 import type { RoleId, Segment, ToneId } from './types'
 import { isRoleId, TONE_IDS } from './types'
 
+/**
+ * 停顿时长上下限（毫秒），与编辑器工具栏停顿 input 的 min/max 对齐。
+ * 文本粘贴路径不经 UI 校验，必须在解析侧 clamp：否则 [9999999999] 这类
+ * 超大值会在 createSilence 分配 Float32Array 时 OOM 打崩程序。
+ * 常量导出供 main 侧的 createSilence 做深度防御复用，保证单一事实来源。
+ */
+export const MIN_PAUSE_MS = 10
+export const MAX_PAUSE_MS = 10_000
+
 /** 基础标记语法：[A]…[O] 切换角色，[数字] 停顿毫秒数，[R] 蜂鸣声 */
 const MARKER_PATTERN = /(\[[A-O]\])|(\[\d+\])|(\[R\])/
 
@@ -64,7 +73,9 @@ export function parseText(text: string): Segment[] {
         }
         const duration = Number.parseInt(part.slice(1, -1), 10)
         if (Number.isFinite(duration)) {
-          segments.push({ type: 'pause', durationMs: duration })
+          // 对齐 UI min/max：粘贴路径无 UI 约束，在此 clamp 防止超大值 OOM
+          const clamped = Math.min(Math.max(duration, MIN_PAUSE_MS), MAX_PAUSE_MS)
+          segments.push({ type: 'pause', durationMs: clamped })
         }
       }
     } else {

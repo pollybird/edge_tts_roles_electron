@@ -236,6 +236,7 @@ const enUS: LocalePack = {
       piperOffline: 'Role {role} synthesized by offline engine (Piper)',
       piperUnavailable:
         'Offline model for role {role} unavailable — download a model for its language in Settings → Offline Engine...',
+      edgeFallback: 'Role {role} Azure synthesis failed, falling back to Edge online engine',
       piperFallback: 'Role {role} online synthesis failed, falling back to offline engine (Piper)',
       unknownError: 'Unknown error'
     },
